@@ -1,87 +1,90 @@
-# Catálogo de formatos. El optimizador (factory/optimizer.py) ajusta los pesos
-# automáticamente con los datos de YouTube Analytics. "weight" es el peso inicial.
-# Idioma del canal principal: inglés (audiencia US/UK/CA/AU = RPM más alto).
+# Catálogo de formatos. El optimizador (factory/optimizer.py) ajusta los pesos solo con los datos
+# de YouTube Analytics: los formatos que retienen más ganan peso y los que fallan se retiran.
+# Mezcla deliberada de temas (historia, ciencia, risa, misterio, tecnología, psicología...):
+# lo que importa es el enganche, no el tema.
 
 channel:
   language: en
-  niche: "mind-bending hypotheticals & extreme what-ifs"
-  voice_style: "fast, confident, slightly dramatic storyteller; no filler"
-  visual_style: "cinematic film still, dramatic volumetric lighting, hyper detailed, rich color grading, epic scale, vertical composition"
+  niche: "stories and facts so unbelievable people pause to look them up"
+  voice_style: "gripping storyteller; short punchy sentences; dramatic pauses; never cheesy"
+  visual_style: "cinematic film still, dramatic volumetric lighting, hyper detailed, rich color grading, shallow depth of field, vertical composition"
 
 formats:
+  - id: unbelievable_true_story
+    name: "Historia real increíble"
+    weight: 4
+    duration: [35, 50]
+    brief: >
+      A real, verifiable story so absurd it sounds fake (the man struck by lightning seven times,
+      the soldier who kept fighting for 29 years, the dog that waited years at a station). Tell it
+      as escalating chapters ("Strike one... strike two..."), each stranger than the last. Real
+      names, dates and places that viewers can google. No real people depicted in images.
+    examples: ["The man who survived both atomic bombs", "The woman who fell 10,000 meters and lived"]
+
   - id: what_if_extreme
-    name: "What if...? (escenario extremo)"
+    name: "¿Y si...? extremo"
+    weight: 3
+    duration: [30, 45]
+    brief: >
+      An extreme hypothetical put on the viewer ("You have 10 seconds before..."), escalated with
+      timestamps. Grounded in real science, clearly framed as a hypothetical. Each beat worse.
+    examples: ["What if you swallowed a drop of a neutron star?", "What if the Moon disappeared tonight?"]
+
+  - id: funny_absurd_facts
+    name: "Absurdo pero real (risa)"
     weight: 3
     duration: [25, 40]
     brief: >
-      A single extreme hypothetical (physics, space, human body, Earth) escalated
-      step by step with timestamps ("After 1 second... After 1 hour..."). Each beat
-      must be more extreme than the previous. Grounded in real science, clearly
-      framed as a hypothetical.
-    examples: ["What if Earth stopped spinning for 1 second?", "What if you fell into Jupiter?"]
-
-  - id: countdown_escalation
-    name: "Escalada numérica (1 → infinito)"
-    weight: 2
-    duration: [20, 35]
-    brief: >
-      Escalate a number or size in steps (1 ant, 1,000 ants, 1 billion ants...),
-      describing what happens at each step. Final step is absurd/surprising.
-    examples: ["What if a raindrop was the size of a car? A house? A city?"]
-
-  - id: impossible_choice
-    name: "Elección imposible / dilema"
-    weight: 2
-    duration: [20, 35]
-    brief: >
-      Present two extreme options, describe the hidden consequences of each,
-      reveal a twist that changes the obvious answer, end asking the viewer to
-      choose (drives comments). Never ask for likes/subs.
-    examples: ["$10M but you can never use the internet, or...?"]
-
-  - id: survival_sim
-    name: "Simulación de supervivencia"
-    weight: 2
-    duration: [30, 45]
-    brief: >
-      "You wake up in <extreme place>. You have X minutes." Second-person, present
-      tense, real survival facts, rising tension, decisive final second.
-    examples: ["You wake up on the Moon with 10 minutes of oxygen."]
+      Hilarious true facts or stories (absurd laws, ridiculous history, animals doing human things,
+      epic fails of governments or companies). Comedic timing: setup, deadpan pause, punchline.
+      Each beat funnier. End with the most absurd one. Facts must be real.
+    examples: ["Australia once lost a war against emus", "The town that elected a dog as mayor"]
 
   - id: unsolved_mystery
-    name: "Misterio sin resolver (real)"
-    weight: 1
-    duration: [30, 45]
+    name: "Misterio sin resolver"
+    weight: 3
+    duration: [35, 50]
     brief: >
-      A REAL documented mystery or anomaly. Facts only; theories clearly labelled
-      as theories. Open with the most unsettling detail. Never invent facts.
-    examples: ["The signal from space that lasted 72 seconds (Wow! signal)"]
+      A real unsolved mystery (signals, disappearances, objects, places). Present the facts in the
+      order that maximizes suspense, then the theories clearly labeled as theories, then the detail
+      nobody can explain. End with a question that invites comments.
+    examples: ["The Wow! signal", "The ship found sailing with no crew"]
 
-  - id: micro_fiction_twist
-    name: "Micro-ficción con giro final"
+  - id: dark_psychology_trick
+    name: "Truco mental / psicología"
     weight: 2
     duration: [25, 40]
     brief: >
-      An original sci-fi/thriller micro-story, clearly fiction ("Imagine..." /
-      "In the year 3021..."). Tension every 3 seconds; last line twists the
-      meaning of the first line so the loop rewatch makes sense.
-    examples: ["The last human gets a phone call."]
+      A real, well-documented psychological effect or brain glitch the viewer can test RIGHT NOW
+      (interactive: "look at the dot", "say this word"). Explain the science simply. Payoff: the
+      viewer's own brain proves it. No pseudo-science.
+    examples: ["Why you can't tickle yourself", "The word your brain can't stop reading"]
 
-  - id: scale_comparison
-    name: "Comparación de escala extrema"
-    weight: 1
-    duration: [20, 35]
-    brief: >
-      Compare something familiar with something unimaginably big/small/old/fast,
-      using relatable units. Ends on the most mind-blowing comparison.
-    examples: ["If Earth's history were 24 hours, humans appear at..."]
-
-  - id: future_timeline
-    name: "Línea temporal del futuro"
-    weight: 1
+  - id: hidden_tech
+    name: "Tecnología oculta en lo cotidiano"
+    weight: 2
     duration: [30, 45]
     brief: >
-      Jump forward in time (100 years, 10,000 years, 1 billion years...) showing
-      what happens to Earth/humans/the Sun, based on scientific projections,
-      labelled as projections. Ends at the farthest, most poetic point.
-    examples: ["What Earth looks like in 1 billion years"]
+      A mind-blowing secret behind something everyday (why plane windows are round, the hidden
+      code on every banknote, what the tiny hole in a padlock is for). Start with the object,
+      reveal the hidden purpose, end with a bigger twist.
+    examples: ["The real reason plane windows are round", "What the dots on your car glass do"]
+
+  - id: impossible_choice
+    name: "Elección imposible"
+    weight: 2
+    duration: [25, 40]
+    brief: >
+      Two options that both sound amazing or terrible. Describe consequences of each with surprising
+      real facts, then a twist that flips which is better. End by asking which they'd choose.
+    examples: ["Live 1000 years in the past or 1000 years in the future?"]
+
+  - id: history_pov
+    name: "POV: viviste en otra época"
+    weight: 2
+    duration: [30, 45]
+    brief: >
+      Second-person POV of a real day in a historical setting (a Roman gladiator's morning, a
+      sailor in 1700, a worker building the pyramids). Sensory, accurate, with one shocking detail
+      per beat that viewers will look up.
+    examples: ["POV: you're a medieval peasant for one day"]

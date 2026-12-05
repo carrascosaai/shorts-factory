@@ -155,7 +155,9 @@ def _chatterbox(text: str, out_path: Path, cfg: dict) -> tuple[Path, list[dict]]
     wav_out = out_path.with_suffix(".wav")
     speed = float(cfg.get("chatterbox_speed", 1.0))
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-af",
-                    f"atempo={speed},loudnorm=I=-15:TP=-1.5:LRA=7", "-ar", "44100", str(wav_out)],
+                    f"highpass=f=70,equalizer=f=180:t=q:w=1:g=1.5,equalizer=f=3200:t=q:w=1.2:g=3,"
+                    f"acompressor=threshold=-21dB:ratio=3:attack=4:release=90:makeup=2,"
+                    f"atempo={speed},loudnorm=I=-14:TP=-1.2:LRA=6", "-ar", "44100", str(wav_out)],
                    check=True)
     raw.unlink(missing_ok=True)
     return wav_out, _align_words(wav_out, text)

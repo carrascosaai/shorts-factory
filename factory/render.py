@@ -19,6 +19,20 @@ SFX_RECIPES = {
               "afade=t=in:d=0.18,afade=t=out:st=0.18:d=0.27",
     "impact": "sine=f=50:d=0.7,volume=3,afade=t=out:st=0.03:d=0.65",
     "riser": "aevalsrc='0.25*sin(2*PI*(180+500*t)*t)':d=0.9:s=44100,afade=t=in:d=0.85",
+    "thunder": "anoisesrc=d=2.6:c=brown:a=0.9,lowpass=f=420,volume=4,"
+               "afade=t=in:d=0.02,afade=t=out:st=0.25:d=2.3",
+    "swish": "anoisesrc=d=0.3:c=white:a=0.35,bandpass=f=2500:w=1800,afade=t=in:d=0.12,afade=t=out:st=0.12:d=0.18",
+}
+
+# transición de entrada a cada plano según el tipo de golpe del beat
+TRANSITIONS = {
+    "impact": [("fadewhite", 0.22)],
+    "thunder": [("fadewhite", 0.18)],
+    "whoosh": [("smoothleft", 0.32), ("smoothup", 0.32), ("zoomin", 0.35), ("hblur", 0.30),
+               ("slideup", 0.30), ("smoothright", 0.32)],
+    "riser": [("circleopen", 0.45), ("radial", 0.40), ("zoomin", 0.45)],
+    "swish": [("hblur", 0.25), ("smoothdown", 0.28)],
+    "none": [("dissolve", 0.40), ("fade", 0.35)],
 }
 
 
@@ -145,17 +159,44 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
 
 def _ken_burns(img: Path, dur: float, out: Path, i: int, W: int, H: int, fps: int) -> Path:
-    frames = max(int(dur * fps), 1)
-    mode = i % 4
-    z = "min(1+0.0009*on,1.25)" if mode in (0, 2) else "max(1.25-0.0009*on,1.0)"
-    x = {0: "iw/2-(iw/zoom/2)", 1: "iw/2-(iw/zoom/2)",
-         2: "(iw-iw/zoom)*on/%d" % frames, 3: "(iw-iw/zoom)*(1-on/%d)" % frames}[mode]
-    vf = (f"scale={int(W * 1.5)}:{int(H * 1.5)}:force_original_aspect_ratio=increase,"
-          f"crop={int(W * 1.5)}:{int(H * 1.5)},"
-          f"zoompan=z='{z}':x='{x}':y='ih/2-(ih/zoom/2)':d={frames}:s={W}x{H}:fps={fps},"
-          f"eq=contrast=1.06:saturation=1.12,format=yuv420p")
+    """Movimiento de cámara suave con aceleración/frenada (ease in-out). Se escala la imagen a 2x
+    antes del zoompan para evitar el temblor típico de los Ken Burns de ffmpeg."""
+    frames = max(int(round(dur * fps)), 2)
+    e = f"(0.5-0.5*cos(PI*on/{frames}))"  # 0→1 con suavizado
+    moves = [
+        (f"1.0+0.22*{e}", "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"),                 # empuje lento
+        (f"1.22-0.20*{e}", "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"),                # retroceso
+        ("1.18", f"(iw-iw/zoom)*{e}", "ih/2-(ih/zoom/2)"),                          # paneo →
+        (f"1.12+0.10*{e}", "iw/2-(iw/zoom/2)", f"(ih-ih/zoom)*(1-{e})"),            # sube y acerca
+        ("1.18", f"(iw-iw/zoom)*(1-{e})", "ih/2-(ih/zoom/2)"),                      # paneo ←
+        (f"1.05+0.25*{e}", "iw/2-(iw/zoom/2)", f"(ih-ih/zoom)*0.35"),               # acerca arriba
+    ]
+    z, x, y = moves[i % len(moves)]
+    vf = (f"scale={W * 2}:{H * 2}:force_original_aspect_ratio=increase:flags=lanczos,"
+          f"crop={W * 2}:{H * 2},"
+          f"zoompan=z='{z}':x='{x}':y='{y}':d={frames}:s={W}x{H}:fps={fps},"
+          f"eq=contrast=1.07:saturation=1.15,format=yuv420p")
     _run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-i", str(img), "-vf", vf,
-          "-frames:v", str(frames), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", str(out)])
+          "-frames:v", str(frames), "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", str(out)])
+    return out
+
+
+def _join_with_transitions(clips: list[Path], lens: list[float], ends: list[float],
+                           trans: list[tuple[str, float]], out: Path, fps: int) -> Path:
+    """Encadena los planos con xfade. La transición k queda centrada en el final del beat k."""
+    inputs, fc, prev, acc = [], [], "[0:v]", lens[0]
+    for c in clips:
+        inputs += ["-i", str(c)]
+    for k in range(1, len(clips)):
+        name, T = trans[k]
+        offset = max(ends[k - 1] - T / 2, 0.05)
+        offset = min(offset, acc - T - 0.01)
+        lab = f"[v{k}]"
+        fc.append(f"{prev}[{k}:v]xfade=transition={name}:duration={T}:offset={offset:.3f}{lab}")
+        prev, acc = lab, offset + lens[k]
+    fc.append(f"{prev}fps={fps},format=yuv420p[vout]")
+    _run(["ffmpeg", "-y", "-loglevel", "error", *inputs, "-filter_complex", ";".join(fc),
+          "-map", "[vout]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", str(out)])
     return out
 
 
@@ -166,14 +207,19 @@ def render(beats: list[dict], images: list[Path], audio: Path, words: list[dict]
     total = (words[-1]["end"] if words else 30.0) + 0.25
     times = beat_times(beats, words, total)
 
-    clips = []
+    rnd = random.Random(len(words))
+    trans = [("none", 0.0)] + [rnd.choice(TRANSITIONS.get(b.get("sfx", "none"), TRANSITIONS["none"]))
+                               for b in beats[1:]]
+    ends = [e for _, e in times]
+    clips, lens = [], []
     for i, ((s, e), img) in enumerate(zip(times, images)):
-        clips.append(_ken_burns(img, e - s, workdir / f"clip_{i:02d}.mp4", i, W, H, fps))
-    concat_list = workdir / "clips.txt"
-    concat_list.write_text("".join(f"file '{c.name}'\n" for c in clips))
+        lead = trans[i][1] / 2 if i > 0 else 0.0          # entra antes por la transición
+        tail = trans[i + 1][1] / 2 + 0.05 if i + 1 < len(times) else 0.0
+        L = (e - s) + lead + tail
+        lens.append(L)
+        clips.append(_ken_burns(img, L, workdir / f"clip_{i:02d}.mp4", i, W, H, fps))
     silent = workdir / "video_silent.mp4"
-    _run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(concat_list),
-          "-c", "copy", str(silent)])
+    _join_with_transitions(clips, lens, ends, trans, silent, fps)
 
     if cfg.get("caption_style", "clean") == "clean":
         ass = build_ass_clean(words, workdir / "subs.ass", W, H, cfg.get("caption_font", "Montserrat"))
@@ -208,7 +254,7 @@ def render(beats: list[dict], images: list[Path], audio: Path, words: list[dict]
     fc = ";".join(mix + filters + [
         f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0:duration=first,"
         f"alimiter=limit=0.95,atrim=0:{total:.2f}[aout]",
-        f"[0:v]ass='{ass.as_posix()}'[vout]",
+        f"[0:v]vignette=PI/5,noise=alls=5:allf=t,ass='{ass.as_posix()}'[vout]",
     ])
     _run(["ffmpeg", "-y", "-loglevel", "error", *inputs, "-filter_complex", fc,
           "-map", "[vout]", "-map", "[aout]", "-t", f"{total:.2f}",
