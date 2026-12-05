@@ -1,0 +1,72 @@
+{
+  "title": "What If Earth Stopped Spinning for One Second?",
+  "hook": "Earth just stopped spinning.",
+  "format_id": "what_if_extreme",
+  "is_fiction_or_hypothetical": true,
+  "beats": [
+    {
+      "narration": "Earth just stopped spinning.",
+      "image_prompt": "Planet Earth seen from low orbit, its rotation violently halting, a glowing red shockwave ripping across the atmosphere along the day-night line, clouds smeared into motion streaks",
+      "sfx": "impact"
+    },
+    {
+      "narration": "For one second.",
+      "image_prompt": "A busy New York crosswalk frozen in a single instant, pedestrians mid-stride, a pigeon suspended mid-flap, coffee splash hanging in the air, golden hour",
+      "sfx": "none"
+    },
+    {
+      "narration": "But you didn't.",
+      "image_prompt": "Close-up of a shocked young man on a city sidewalk violently yanked sideways off his feet by an invisible force, jacket whipping, phone flying from his hand",
+      "sfx": "whoosh"
+    },
+    {
+      "narration": "You're still moving at a thousand miles an hour.",
+      "image_prompt": "People and cars flung horizontally through the air at supersonic speed above a city skyline, extreme motion blur, sonic boom vapor cone",
+      "sfx": "whoosh"
+    },
+    {
+      "narration": "So is every car, every tree, every ocean.",
+      "image_prompt": "Colossal ocean wave surging sideways over a coastal highway, trees ripped out by the roots, cars tumbling through the air",
+      "sfx": "whoosh"
+    },
+    {
+      "narration": "The atmosphere keeps going too.",
+      "image_prompt": "A kilometers-tall wall of wind and dust sweeping across a continent like a tsunami of air, lightning inside it, tiny city below",
+      "sfx": "riser"
+    },
+    {
+      "narration": "Winds faster than any tornado ever recorded.",
+      "image_prompt": "Downtown skyscrapers shredded by supersonic winds, glass facades exploding outward, steel beams bending, debris streaming sideways, low angle",
+      "sfx": "none"
+    },
+    {
+      "narration": "Then, one second later, Earth starts spinning again.",
+      "image_prompt": "Planet Earth from orbit lurching back into rotation, bright blue-white energy streaks wrapping around the globe, clouds spiraling",
+      "sfx": "impact"
+    },
+    {
+      "narration": "And everything that flew east now gets hit from the other side.",
+      "image_prompt": "Storm of airborne debris, cars and shipping containers slamming back from the opposite direction into a collapsing city, massive dust explosion, orange light",
+      "sfx": "whoosh"
+    },
+    {
+      "narration": "One second. That's all it would take.",
+      "image_prompt": "Silent aftermath, flattened dusty landscape to the horizon, a cracked wristwatch in the foreground, hazy sunlight through settling dust",
+      "sfx": "none"
+    },
+    {
+      "narration": "So, which would you rather survive: the stop, or the restart?",
+      "image_prompt": "Lone survivor seen from behind on a hill facing a split sky, left half a frozen red shockwave, right half a swirling blue vortex",
+      "sfx": "none"
+    }
+  ],
+  "description": "A hypothetical scenario: what would really happen if Earth's rotation stopped for just one second? Based on real physics.",
+  "hashtags": [
+    "whatif",
+    "science",
+    "space",
+    "earth",
+    "physics"
+  ],
+  "facts_to_verify": []
+}

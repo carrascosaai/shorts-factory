@@ -29,8 +29,11 @@ def synthesize(text: str, out_path: Path, channel: dict | None = None) -> tuple[
 async def _edge(text: str, out_path: Path, cfg: dict) -> tuple[Path, list[dict]]:
     import edge_tts
 
+    import os
+
     comm = edge_tts.Communicate(text, cfg["edge_voice"], rate=cfg.get("edge_rate", "+0%"),
-                                boundary="WordBoundary")
+                                boundary="WordBoundary",
+                                proxy=os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy"))
     words: list[dict] = []
     with open(out_path, "wb") as f:
         async for chunk in comm.stream():
@@ -40,7 +43,25 @@ async def _edge(text: str, out_path: Path, cfg: dict) -> tuple[Path, list[dict]]
                 start = chunk["offset"] / 1e7  # unidades de 100 ns
                 words.append({"word": chunk["text"], "start": start,
                               "end": start + chunk["duration"] / 1e7})
-    return out_path, words
+    return out_path, _restore_punctuation(words, text)
+
+
+def _restore_punctuation(words: list[dict], text: str) -> list[dict]:
+    """Edge TTS devuelve las palabras sin puntuación: la recupera del guion (para cortar
+    los subtítulos al final de cada frase)."""
+    import re
+
+    norm = lambda w: re.sub(r"[^\w]", "", w.lower())
+    toks, j = text.split(), 0
+    for w in words:
+        nw = norm(w["word"])
+        for k in range(j, min(j + 4, len(toks))):
+            if norm(toks[k]).startswith(nw) or nw.startswith(norm(toks[k])):
+                if norm(toks[k]) == nw:
+                    w["word"] = toks[k]
+                j = k + 1
+                break
+    return words
 
 
 def _elevenlabs(text: str, out_path: Path, cfg: dict) -> tuple[Path, list[dict]]:

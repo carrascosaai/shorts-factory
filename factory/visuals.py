@@ -18,8 +18,13 @@ from .common import env, settings
 
 def generate(prompt: str, out_path: Path, style: str) -> Path:
     cfg = settings()["images"]
+    if out_path.exists() and out_path.stat().st_size > 10_000:  # ya generada (reanudar)
+        return out_path
+    full = f"{prompt}. {style}. No text, no letters, no watermark."
     if cfg["provider"] == "fal":
-        return _fal(f"{prompt}. {style}. No text, no letters, no watermark.", out_path, cfg)
+        return _fal(full, out_path, cfg)
+    if cfg["provider"] == "pollinations":
+        return _pollinations(full, out_path)
     return _placeholder(prompt, out_path)
 
 
@@ -37,6 +42,34 @@ def _fal(prompt: str, out_path: Path, cfg: dict) -> Path:
     img.raise_for_status()
     out_path.write_bytes(img.content)
     return out_path
+
+
+def _pollinations(prompt: str, out_path: Path) -> Path:
+    """Gratis y sin cuenta (image.pollinations.ai). Recorta la marca de agua inferior."""
+    import time
+    from urllib.parse import quote
+
+    seed = int(hashlib.md5(prompt.encode()).hexdigest()[:6], 16)
+    url = (f"https://image.pollinations.ai/prompt/{quote(prompt[:900])}"
+           f"?width=768&height=1344&model=flux&nologo=true&enhance=false&seed={seed}")
+    last = None
+    for attempt in range(12):  # el plan anónimo limita la concurrencia: reintentos con espera
+        try:
+            r = httpx.get(url, timeout=240, follow_redirects=True)
+            if r.status_code == 200 and r.headers.get("content-type", "").startswith("image"):
+                tmp = out_path.with_suffix(".raw.jpg")
+                tmp.write_bytes(r.content)
+                img = Image.open(tmp).convert("RGB")
+                w, h = img.size
+                img = img.crop((0, 0, w, int(h * 0.93)))  # fuera la marca de agua
+                img.save(out_path, quality=95)
+                tmp.unlink()
+                return out_path
+            last = f"HTTP {r.status_code}"
+        except httpx.HTTPError as e:
+            last = repr(e)
+        time.sleep(min(15 * (attempt + 1), 90))
+    raise RuntimeError(f"Pollinations falló: {last}")
 
 
 def _placeholder(prompt: str, out_path: Path) -> Path:

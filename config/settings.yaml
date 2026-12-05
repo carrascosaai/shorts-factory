@@ -10,16 +10,16 @@ llm:
   effort: medium
 
 tts:
-  provider: edge             # edge (gratis) | elevenlabs (mejor calidad, de pago)
+  provider: edge             # edge (GRATIS, voz neuronal de Microsoft) | elevenlabs (de pago) | offline (pruebas)
   edge_voice: en-US-AndrewMultilingualNeural   # por defecto; cada canal define la suya en channels.yaml
-  edge_rate: "+12%"           # algo más rápido = más retención en Shorts
+  edge_rate: "+8%"           # algo más rápido = más retención en Shorts
   elevenlabs_voice_id: ""     # rellena con tu voz elegida (ELEVENLABS_VOICE_ID también vale)
   elevenlabs_model: eleven_multilingual_v2
 
 images:
-  provider: fal              # fal (FLUX, ~0,003-0,03 $/img) | placeholder (pruebas sin coste)
+  provider: pollinations     # pollinations (GRATIS) | fal (FLUX de pago) | placeholder (pruebas)
   fal_model: fal-ai/flux/schnell
-  per_video: 7
+  per_video: 10              # un plano nuevo cada ~3 s
 
 render:
   width: 1080
