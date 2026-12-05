@@ -21,9 +21,15 @@ def generate(prompt: str, out_path: Path, style: str) -> Path:
     if out_path.exists() and out_path.stat().st_size > 10_000:  # ya generada (reanudar)
         return out_path
     # el modelo gratuito se pierde con prompts largos: sujeto primero, estilo corto, sin relleno
-    full = f"3D render of {prompt.rstrip('.')}, {style}"
+    full = f"{prompt.rstrip('.')}, {style}"
     if cfg["provider"] == "fal":
         return _fal(full, out_path, cfg)
+    if cfg["provider"] == "cloudflare":
+        try:
+            return _cloudflare(full, out_path, cfg)
+        except Exception as e:  # cupo diario agotado o caída: seguir con el plan B gratuito
+            print(f"[visuals] Cloudflare falló ({e}); uso Pollinations")
+            return _pollinations(full, out_path)
     if cfg["provider"] == "pollinations":
         return _pollinations(full, out_path)
     return _placeholder(prompt, out_path)
@@ -46,6 +52,38 @@ def _fal(prompt: str, out_path: Path, cfg: dict) -> Path:
 
 
 _last_call = 0.0
+
+
+def _cloudflare(prompt: str, out_path: Path, cfg: dict) -> Path:
+    """Cloudflare Workers AI: 10.000 neuronas GRATIS al día (≈150+ imágenes FLUX).
+    El token lo inyecta el proxy / CLOUDFLARE_API_TOKEN; CLOUDFLARE_ACCOUNT_ID es público."""
+    import base64
+    import io
+
+    acct = env("CLOUDFLARE_ACCOUNT_ID") or cfg.get("cloudflare_account_id")
+    model = cfg.get("cloudflare_model", "@cf/black-forest-labs/flux-1-schnell")
+    url = f"https://api.cloudflare.com/client/v4/accounts/{acct}/ai/run/{model}"
+    headers = {"Authorization": f"Bearer {env('CLOUDFLARE_API_TOKEN', 'proxy-injected')}"}
+    seed = int(hashlib.md5(prompt.encode()).hexdigest()[:6], 16)
+    if "flux-2" in model:  # FLUX.2 usa multipart y acepta tamaño vertical
+        files = {k: (None, str(v)) for k, v in
+                 {"prompt": prompt, "width": 768, "height": 1344, "steps": 4, "seed": seed}.items()}
+        r = httpx.post(url, headers=headers, files=files, timeout=180)
+    else:
+        body = {"prompt": prompt, "steps": cfg.get("cloudflare_steps", 6)}
+        if "schnell" not in model:  # schnell solo hace cuadrado
+            body.update(seed=seed, width=768, height=1344)
+        r = httpx.post(url, headers=headers, timeout=180, json=body)
+    if r.headers.get("content-type", "").startswith("image"):
+        data = r.content
+    else:
+        j = r.json()
+        if not j.get("success", True) or "result" not in j:
+            raise RuntimeError(f"HTTP {r.status_code}: {str(j)[:300]}")
+        data = base64.b64decode(j["result"]["image"])
+    img = Image.open(io.BytesIO(data)).convert("RGB")
+    img.save(out_path, quality=95)
+    return out_path
 
 
 def _pollinations(prompt: str, out_path: Path) -> Path:

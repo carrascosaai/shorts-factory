@@ -1,0 +1,31 @@
+{
+  "title": "Sinking to the deepest point on Earth",
+  "hook": "Imagine sinking to the deepest point on Earth inside a glass ball.",
+  "format_id": "what_if_extreme",
+  "is_fiction_or_hypothetical": true,
+  "beats": [
+    {"narration": "Imagine sinking to the deepest point on Earth inside a glass ball.",
+     "image_prompt": "a small transparent glass sphere with a lone explorer inside, sinking beneath the ocean surface, sun rays piercing turquoise water, view from below", "sfx": "impact"},
+    {"narration": "At two hundred meters, the sunlight is almost gone. The blue turns to black.",
+     "image_prompt": "a small transparent glass sphere with a lone explorer inside, deep dark blue water, the last faint light rays fading far above", "sfx": "whoosh"},
+    {"narration": "At one thousand meters, it's darker than any night you've ever seen. And then, something starts to glow.",
+     "image_prompt": "pitch black deep ocean with hundreds of tiny glowing bioluminescent particles around a small glass sphere, mysterious", "sfx": "riser"},
+    {"narration": "An anglerfish. Its lure is a living light, used to pull prey straight into its teeth.",
+     "image_prompt": "a terrifying deep sea anglerfish with needle teeth and a glowing lure, extreme close-up, pitch black background", "sfx": "impact"},
+    {"narration": "At four thousand meters, the water is barely above freezing. And the pressure keeps climbing.",
+     "image_prompt": "a small transparent glass sphere with a lone explorer inside in cold deep ocean, frost-like particles drifting, eerie cyan light", "sfx": "whoosh"},
+    {"narration": "You sink past the height of Mount Everest. And you're still not at the bottom.",
+     "image_prompt": "a colossal underwater mountain silhouette towering in the deep ocean, a tiny glowing glass sphere beside it for scale", "sfx": "riser"},
+    {"narration": "At eight thousand meters, a pale ghost drifts past. A snailfish. The deepest fish ever filmed.",
+     "image_prompt": "a pale translucent ghostly snailfish floating in pitch black deep water, lit by a soft spotlight", "sfx": "whoosh"},
+    {"narration": "Then, at almost eleven thousand meters, you touch the bottom. The pressure here is over a thousand times stronger than at the surface.",
+     "image_prompt": "a small transparent glass sphere resting on grey sediment of the deepest ocean floor, spotlight beam, absolute darkness around", "sfx": "impact"},
+    {"narration": "Fewer people have been here than have been to space.",
+     "image_prompt": "a lone explorer inside a glass sphere looking out into absolute darkness, face lit by a small instrument light", "sfx": "none"},
+    {"narration": "And the only way home is eleven kilometers straight up.",
+     "image_prompt": "looking straight up from the deep ocean floor, a tiny distant point of light far above in endless black water", "sfx": "riser"}
+  ],
+  "description": "A hypothetical trip to the bottom of the Mariana Trench: anglerfish, ghostly snailfish and over a thousand times the surface pressure. Facts are real; the glass ball is imaginary.",
+  "hashtags": ["#ocean", "#whatif", "#marianatrench", "#deepsea", "#shorts"],
+  "facts_to_verify": ["sunlight mostly gone by ~200 m", "no sunlight below ~1000 m", "deep water near 4000 m is ~1-4 C", "Everest 8849 m < Challenger Deep ~10935 m", "deepest fish filmed: snailfish ~8300 m", "pressure ~1000+ atm at bottom", "fewer people at Challenger Deep than in space"]
+}

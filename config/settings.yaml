@@ -11,7 +11,7 @@ llm:
 
 tts:
   provider: chatterbox       # chatterbox (GRATIS, local, la más natural) | edge (gratis, online) | elevenlabs (de pago) | offline (pruebas)
-  chatterbox_exaggeration: 0.45   # 0.3 tranquilo … 0.8 dramático
+  chatterbox_exaggeration: 0.6   # 0.3 tranquilo … 0.8 dramático
   chatterbox_cfg: 0.5
   chatterbox_speed: 1.06          # ritmo un poco más ágil para Shorts
   chatterbox_voice_ref: ""        # opcional: wav de 10 s de una voz CON PERMISO para clonar su timbre
@@ -21,7 +21,10 @@ tts:
   elevenlabs_model: eleven_multilingual_v2
 
 images:
-  provider: pollinations     # pollinations (GRATIS) | fal (FLUX de pago) | placeholder (pruebas)
+  provider: cloudflare       # cloudflare (GRATIS, FLUX, ~150 img/día) | pollinations (gratis, peor) | fal (de pago) | placeholder
+  cloudflare_account_id: "771201dbb20e3b3a34ca42ebdc97b9b0"
+  cloudflare_model: "@cf/black-forest-labs/flux-2-klein-4b"   # alternativas: @cf/leonardo/phoenix-1.0, @cf/leonardo/lucid-origin
+  cloudflare_steps: 6
   fal_model: fal-ai/flux/schnell
   per_video: 10              # un plano nuevo cada ~3 s
 
