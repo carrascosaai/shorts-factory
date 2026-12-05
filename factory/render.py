@@ -136,9 +136,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             parts = []
             for wj, x in enumerate(g[: wi + 1]):
                 if wj < wi:  # ya dicha: fina y atenuada
-                    parts.append(r"{\fn%s Light\1a&H60&}" % font + clean(x["word"]))
-                else:        # la que suena: blanca y más gruesa, con un leve halo
-                    parts.append(r"{\fn%s SemiBold\1a&H00&\blur0.6\fad(60,0)}" % font + clean(x["word"]))
+                    parts.append(r"{\fn%s Light\alpha&H00&\1a&H55&}" % font + clean(x["word"]))
+                else:        # la que suena: blanca, más gruesa y con un fundido rápido solo en ella
+                    parts.append(r"{\fn%s SemiBold\alpha&H80&\t(0,70,\alpha&H00&)}" % font + clean(x["word"]))
             lines.append(f"Dialogue: 0,{_ass_time(s)},{_ass_time(e)},Clean,,0,0,0,,{' '.join(parts)}")
     path.write_text(header + "\n".join(lines) + "\n", encoding="utf-8")
     return path
