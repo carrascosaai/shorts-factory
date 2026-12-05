@@ -1,0 +1,213 @@
+"""Ideas, guiones y control de calidad con Claude.
+
+Flujo por vídeo:
+  1. generate_ideas(): N ideas candidatas para un formato, evitando repetir el historial.
+  2. write_script(): guion estructurado (gancho, beats con prompts de imagen, cierre en bucle,
+     título, descripción, hashtags).
+  3. judge_script(): un segundo pase puntúa retención/originalidad/veracidad; si no llega al
+     umbral se reescribe una vez con las críticas.
+"""
+from __future__ import annotations
+
+import json
+
+import anthropic
+
+from .common import HISTORY, LEARNINGS, formats, read_jsonl, settings
+
+_client: anthropic.Anthropic | None = None
+
+
+def client() -> anthropic.Anthropic:
+    global _client
+    if _client is None:
+        _client = anthropic.Anthropic()  # usa ANTHROPIC_API_KEY
+    return _client
+
+
+def _call_json(system: str, user: str, schema: dict, max_tokens: int = 16000) -> dict:
+    cfg = settings()["llm"]
+    resp = client().beta.messages.create(
+        model=cfg["model"],
+        max_tokens=max_tokens,
+        betas=["server-side-fallback-2026-07-01"],
+        fallbacks="default",  # si el modelo rechaza, la API reintenta con un modelo de respaldo
+        system=system,
+        messages=[{"role": "user", "content": user}],
+        output_config={
+            "effort": cfg.get("effort", "medium"),
+            "format": {"type": "json_schema", "schema": schema},
+        },
+    )
+    if resp.stop_reason == "refusal":
+        raise RuntimeError(f"Modelo rechazó la petición: {resp.stop_details}")
+    if resp.stop_reason == "max_tokens":
+        raise RuntimeError("Respuesta truncada (max_tokens)")
+    text = next(b.text for b in resp.content if b.type == "text")
+    return json.loads(text)
+
+
+SYSTEM = """You are the head writer of a faceless YouTube Shorts channel that is obsessed with
+audience retention. Your Shorts make scrolling viewers stop in the first second and watch to the end.
+
+Hard rules (non-negotiable):
+- 100% original writing. Never copy or closely paraphrase other creators' videos.
+- Never present fiction as fact and never fabricate news. Hypotheticals are framed as hypotheticals,
+  fiction as fiction, theories as theories. Real facts must be accurate.
+- No real people defamation, no medical/financial advice, no shocking gore, nothing for kids
+  specifically, nothing violating YouTube Community Guidelines or advertiser-friendly guidelines.
+- Never ask for likes or subscriptions. A question that invites comments is allowed at the end.
+
+Retention craft:
+- Line 1 (hook) <= 12 words, delivered in under 2.5s, creates an instant open loop. No greetings,
+  no "did you know", no channel intro. Start mid-action or with the most extreme fact.
+- Every 2-4 seconds add new information, escalation or a micro-cliffhanger ("but that's not the worst part").
+- Short spoken sentences. Concrete numbers. Vivid sensory images.
+- The final line pays off the hook and, when possible, flows naturally back into the first line so
+  the loop replays seamlessly.
+"""
+
+
+def _history_titles(limit: int = 300) -> list[str]:
+    return [h.get("title", "") for h in read_jsonl(HISTORY)][-limit:]
+
+
+def _learnings() -> str:
+    return LEARNINGS.read_text(encoding="utf-8") if LEARNINGS.exists() else "(no data yet)"
+
+
+IDEAS_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "ideas": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "premise": {"type": "string"},
+                    "hook": {"type": "string"},
+                    "why_it_stops_the_scroll": {"type": "string"},
+                    "score": {"type": "number"},
+                },
+                "required": ["premise", "hook", "why_it_stops_the_scroll", "score"],
+                "additionalProperties": False,
+            },
+        }
+    },
+    "required": ["ideas"],
+    "additionalProperties": False,
+}
+
+
+def generate_ideas(fmt: dict, n: int) -> list[dict]:
+    ch = formats()["channel"]
+    user = f"""Channel niche: {ch['niche']} (language: {ch['language']}).
+Format: {fmt['name']} — {fmt['brief']}
+Examples of the format (do NOT reuse them): {fmt.get('examples')}
+
+What our analytics say works (apply it):
+{_learnings()}
+
+Titles already published (never repeat or near-duplicate these premises):
+{json.dumps(_history_titles(), ensure_ascii=False)}
+
+Generate {n} fresh, highly specific ideas for this format. Score each 0-10 for scroll-stopping power
+for a broad US/UK audience aged 18-44 (be harsh: 9+ only for truly irresistible ideas)."""
+    ideas = _call_json(SYSTEM, user, IDEAS_SCHEMA)["ideas"]
+    return sorted(ideas, key=lambda i: i["score"], reverse=True)
+
+
+SCRIPT_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "title": {"type": "string", "description": "<= 70 chars, curiosity-driven, no clickbait lies"},
+        "hook": {"type": "string"},
+        "beats": {
+            "type": "array",
+            "description": "Ordered scenes. The first beat's narration IS the hook.",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "narration": {"type": "string"},
+                    "image_prompt": {"type": "string", "description": "Detailed visual for a 9:16 image, no text in image"},
+                    "sfx": {"type": "string", "enum": ["none", "whoosh", "impact", "riser"]},
+                },
+                "required": ["narration", "image_prompt", "sfx"],
+                "additionalProperties": False,
+            },
+        },
+        "description": {"type": "string", "description": "2-3 lines; clarify hypothetical/fiction when relevant"},
+        "hashtags": {"type": "array", "items": {"type": "string"}},
+        "is_fiction_or_hypothetical": {"type": "boolean"},
+        "facts_to_verify": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["title", "hook", "beats", "description", "hashtags",
+                 "is_fiction_or_hypothetical", "facts_to_verify"],
+    "additionalProperties": False,
+}
+
+
+def write_script(fmt: dict, idea: dict, critique: str | None = None) -> dict:
+    ch = formats()["channel"]
+    lo, hi = fmt["duration"]
+    words_lo, words_hi = int(lo * 2.7), int(hi * 2.7)  # ~2.7 palabras/s con voz rápida
+    user = f"""Write a YouTube Short.
+Format: {fmt['name']} — {fmt['brief']}
+Premise: {idea['premise']}
+Suggested hook: {idea['hook']}
+Target length: {lo}-{hi} seconds = {words_lo}-{words_hi} spoken words in total.
+Beats: {settings()['images']['per_video']} beats (one image each).
+Voice style: {ch['voice_style']}
+Visual style for every image prompt: {ch['visual_style']}
+
+What our analytics say works:
+{_learnings()}
+"""
+    if critique:
+        user += f"\nA previous draft was rejected. Fix ALL of this:\n{critique}\n"
+    return _call_json(SYSTEM, user, SCRIPT_SCHEMA)
+
+
+JUDGE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "hook_strength": {"type": "number"},
+        "retention_pacing": {"type": "number"},
+        "payoff_and_loop": {"type": "number"},
+        "originality": {"type": "number"},
+        "accuracy_and_policy_safety": {"type": "number"},
+        "overall": {"type": "number"},
+        "critique": {"type": "string"},
+    },
+    "required": ["hook_strength", "retention_pacing", "payoff_and_loop", "originality",
+                 "accuracy_and_policy_safety", "overall", "critique"],
+    "additionalProperties": False,
+}
+
+
+def judge_script(script: dict) -> dict:
+    user = f"""Act as a ruthless YouTube Shorts retention editor and a fact/policy checker.
+Score this script 0-10 on each axis and overall. Overall must be <= the accuracy/policy score.
+Flag any factual error, any fiction presented as fact, any copyrighted character/brand, anything
+not advertiser-friendly. Give concrete fixes in the critique.
+
+SCRIPT:
+{json.dumps(script, ensure_ascii=False, indent=2)}"""
+    return _call_json(SYSTEM, user, JUDGE_SCHEMA, max_tokens=8000)
+
+
+def produce_script(fmt: dict) -> tuple[dict, dict]:
+    """Devuelve (guion, evaluación) del mejor candidato que supere el umbral."""
+    cfg = settings()["production"]
+    ideas = generate_ideas(fmt, cfg["max_candidates_per_video"])
+    best = ideas[0]
+    script = write_script(fmt, best)
+    verdict = judge_script(script)
+    if verdict["overall"] < cfg["quality_threshold"]:
+        script = write_script(fmt, best, critique=verdict["critique"])
+        verdict = judge_script(script)
+    if verdict["overall"] < cfg["quality_threshold"] - 1:
+        raise RuntimeError(f"Guion por debajo del umbral ({verdict['overall']}): {verdict['critique']}")
+    script["format_id"] = fmt["id"]
+    script["idea"] = best
+    return script, verdict

@@ -1,0 +1,67 @@
+name: shorts-factory
+
+on:
+  schedule:
+    - cron: "17 9 * * *"     # todos los días 09:17 UTC: analiza, produce y programa los vídeos del día
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "Vídeos a producir ahora (vacío = settings.yaml)"
+        required: false
+      upload:
+        description: "Subir a YouTube"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency: factory
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      FAL_KEY: ${{ secrets.FAL_KEY }}
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID }}
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      TTS_PROVIDER: ${{ vars.TTS_PROVIDER }}
+      IMAGE_PROVIDER: ${{ vars.IMAGE_PROVIDER }}
+      VIDEOS_PER_DAY: ${{ inputs.count || vars.VIDEOS_PER_DAY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Dependencias
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg fonts-dejavu-core
+          pip install -r requirements.txt
+      - name: Producción diaria
+        if: ${{ github.event_name == 'schedule' || inputs.upload }}
+        run: python -m factory.main daily
+      - name: Producción sin subir (prueba)
+        if: ${{ github.event_name == 'workflow_dispatch' && !inputs.upload }}
+        run: python -m factory.main produce --count "${VIDEOS_PER_DAY:-1}" --no-upload
+      - name: Guardar vídeos como artefacto (7 días)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shorts-${{ github.run_id }}
+          path: out/
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Guardar historial y aprendizajes
+        if: always()
+        run: |
+          git config user.name "shorts-factory-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/
+          git diff --cached --quiet || git commit -m "data: run ${{ github.run_id }}"
+          git push

@@ -1,0 +1,87 @@
+# Catálogo de formatos. El optimizador (factory/optimizer.py) ajusta los pesos
+# automáticamente con los datos de YouTube Analytics. "weight" es el peso inicial.
+# Idioma del canal principal: inglés (audiencia US/UK/CA/AU = RPM más alto).
+
+channel:
+  language: en
+  niche: "mind-bending hypotheticals & extreme what-ifs"
+  voice_style: "fast, confident, slightly dramatic storyteller; no filler"
+  visual_style: "cinematic, hyper-detailed digital painting, dramatic lighting, high contrast, vertical 9:16 composition"
+
+formats:
+  - id: what_if_extreme
+    name: "What if...? (escenario extremo)"
+    weight: 3
+    duration: [25, 40]
+    brief: >
+      A single extreme hypothetical (physics, space, human body, Earth) escalated
+      step by step with timestamps ("After 1 second... After 1 hour..."). Each beat
+      must be more extreme than the previous. Grounded in real science, clearly
+      framed as a hypothetical.
+    examples: ["What if Earth stopped spinning for 1 second?", "What if you fell into Jupiter?"]
+
+  - id: countdown_escalation
+    name: "Escalada numérica (1 → infinito)"
+    weight: 2
+    duration: [20, 35]
+    brief: >
+      Escalate a number or size in steps (1 ant, 1,000 ants, 1 billion ants...),
+      describing what happens at each step. Final step is absurd/surprising.
+    examples: ["What if a raindrop was the size of a car? A house? A city?"]
+
+  - id: impossible_choice
+    name: "Elección imposible / dilema"
+    weight: 2
+    duration: [20, 35]
+    brief: >
+      Present two extreme options, describe the hidden consequences of each,
+      reveal a twist that changes the obvious answer, end asking the viewer to
+      choose (drives comments). Never ask for likes/subs.
+    examples: ["$10M but you can never use the internet, or...?"]
+
+  - id: survival_sim
+    name: "Simulación de supervivencia"
+    weight: 2
+    duration: [30, 45]
+    brief: >
+      "You wake up in <extreme place>. You have X minutes." Second-person, present
+      tense, real survival facts, rising tension, decisive final second.
+    examples: ["You wake up on the Moon with 10 minutes of oxygen."]
+
+  - id: unsolved_mystery
+    name: "Misterio sin resolver (real)"
+    weight: 1
+    duration: [30, 45]
+    brief: >
+      A REAL documented mystery or anomaly. Facts only; theories clearly labelled
+      as theories. Open with the most unsettling detail. Never invent facts.
+    examples: ["The signal from space that lasted 72 seconds (Wow! signal)"]
+
+  - id: micro_fiction_twist
+    name: "Micro-ficción con giro final"
+    weight: 2
+    duration: [25, 40]
+    brief: >
+      An original sci-fi/thriller micro-story, clearly fiction ("Imagine..." /
+      "In the year 3021..."). Tension every 3 seconds; last line twists the
+      meaning of the first line so the loop rewatch makes sense.
+    examples: ["The last human gets a phone call."]
+
+  - id: scale_comparison
+    name: "Comparación de escala extrema"
+    weight: 1
+    duration: [20, 35]
+    brief: >
+      Compare something familiar with something unimaginably big/small/old/fast,
+      using relatable units. Ends on the most mind-blowing comparison.
+    examples: ["If Earth's history were 24 hours, humans appear at..."]
+
+  - id: future_timeline
+    name: "Línea temporal del futuro"
+    weight: 1
+    duration: [30, 45]
+    brief: >
+      Jump forward in time (100 years, 10,000 years, 1 billion years...) showing
+      what happens to Earth/humans/the Sun, based on scientific projections,
+      labelled as projections. Ends at the farthest, most poetic point.
+    examples: ["What Earth looks like in 1 billion years"]
