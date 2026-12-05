@@ -24,6 +24,17 @@ SFX_RECIPES = {
     "swish": "anoisesrc=d=0.3:c=white:a=0.35,bandpass=f=2500:w=1800,afade=t=in:d=0.12,afade=t=out:st=0.12:d=0.18",
 }
 
+# sonido ambiente sintetizado según el "mood" del guion (sin derechos de autor)
+AMBIENCE = {
+    "rain": "anoisesrc=d=120:c=pink:a=0.5,highpass=f=400,lowpass=f=9000,volume=0.22",
+    "bubbles": "anoisesrc=d=120:c=brown:a=0.8,lowpass=f=250,volume=0.5,"
+               "tremolo=f=0.15:d=0.5",
+    "snow": "anoisesrc=d=120:c=brown:a=0.7,bandpass=f=500:w=400,tremolo=f=0.12:d=0.7,volume=0.35",
+    "dust": "anoisesrc=d=120:c=brown:a=0.6,bandpass=f=350:w=300,tremolo=f=0.1:d=0.6,volume=0.25",
+    "embers": "anoisesrc=d=120:c=brown:a=0.6,lowpass=f=700,volume=0.3",
+    "sparks": "anoisesrc=d=120:c=pink:a=0.4,bandpass=f=3000:w=2500,tremolo=f=9:d=0.8,volume=0.10",
+}
+
 # transición de entrada a cada plano según el tipo de golpe del beat
 TRANSITIONS = {
     "impact": [("fadewhite", 0.22)],
@@ -141,6 +152,14 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     def clean(t: str) -> str:
         return t.lower().replace("{", "").replace("}", "")
 
+    NUMS = {"one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven",
+            "twelve", "fifteen", "twenty", "thirty", "forty", "fifty", "hundred", "thousand", "million",
+            "billion", "trillion", "first", "second", "third", "half", "never", "every", "only", "nobody"}
+
+    def key(t: str) -> bool:  # números y palabras de impacto se resaltan en amarillo
+        w = re.sub(r"[^\w]", "", t.lower())
+        return any(ch.isdigit() for ch in w) or w in NUMS
+
     lines = []
     for gi, g in enumerate(groups):
         g_end = groups[gi + 1][0]["start"] if gi + 1 < len(groups) else g[-1]["end"] + 0.4
@@ -149,10 +168,12 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             e = g[wi + 1]["start"] if wi + 1 < len(g) else g_end
             parts = []
             for wj, x in enumerate(g[: wi + 1]):
+                col = r"\c&H3FD2FF&" if key(x["word"]) else r"\c&HFFFFFF&"
                 if wj < wi:  # ya dicha: fina y atenuada
-                    parts.append(r"{\fn%s Light\alpha&H00&\1a&H55&}" % font + clean(x["word"]))
+                    parts.append(r"{\fn%s Light%s\alpha&H00&\1a&H55&}" % (font, col) + clean(x["word"]))
                 else:        # la que suena: blanca, más gruesa y con un fundido rápido solo en ella
-                    parts.append(r"{\fn%s SemiBold\alpha&H80&\t(0,70,\alpha&H00&)}" % font + clean(x["word"]))
+                    parts.append(r"{\fn%s SemiBold%s\alpha&H80&\t(0,70,\alpha&H00&)}" % (font, col)
+                                 + clean(x["word"]))
             lines.append(f"Dialogue: 0,{_ass_time(s)},{_ass_time(e)},Clean,,0,0,0,,{' '.join(parts)}")
     path.write_text(header + "\n".join(lines) + "\n", encoding="utf-8")
     return path
@@ -217,7 +238,16 @@ def render(beats: list[dict], images: list[Path], audio: Path, words: list[dict]
         tail = trans[i + 1][1] / 2 + 0.05 if i + 1 < len(times) else 0.0
         L = (e - s) + lead + tail
         lens.append(L)
-        clips.append(_ken_burns(img, L, workdir / f"clip_{i:02d}.mp4", i, W, H, fps))
+        clip = workdir / f"clip_{i:02d}.mp4"
+        try:
+            if not cfg.get("parallax", True):
+                raise RuntimeError("parallax desactivado")
+            from . import parallax
+            clips.append(parallax.render_clip(img, L, clip, i, W, H, fps))
+        except Exception as ex:  # sin modelo de profundidad: movimiento clásico
+            if cfg.get("parallax", True):
+                print(f"[render] parallax no disponible ({ex}); uso Ken Burns")
+            clips.append(_ken_burns(img, L, clip, i, W, H, fps))
     silent = workdir / "video_silent.mp4"
     _join_with_transitions(clips, lens, ends, trans, silent, fps)
 
@@ -251,6 +281,13 @@ def render(beats: list[dict], images: list[Path], audio: Path, words: list[dict]
         filters.append(f"[{n_in}:a]aformat=sample_rates=44100:channel_layouts=stereo,"
                        f"adelay={delay}|{delay},volume=0.55[s{i}]")
         labels.append(f"[s{i}]")
+        n_in += 1
+    amb = AMBIENCE.get(mood)
+    if amb:
+        inputs += ["-f", "lavfi", "-i", amb]
+        filters.append(f"[{n_in}:a]aformat=sample_rates=44100:channel_layouts=stereo,"
+                       f"afade=t=in:d=0.8[amb]")
+        labels.append("[amb]")
         n_in += 1
     music_dir = ROOT / cfg.get("music_dir", "assets/music")
     tracks = sorted(music_dir.glob("*.mp3")) + sorted(music_dir.glob("*.wav")) if music_dir.exists() else []
