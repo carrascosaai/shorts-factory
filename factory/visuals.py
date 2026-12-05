@@ -20,7 +20,8 @@ def generate(prompt: str, out_path: Path, style: str) -> Path:
     cfg = settings()["images"]
     if out_path.exists() and out_path.stat().st_size > 10_000:  # ya generada (reanudar)
         return out_path
-    full = f"{prompt}. {style}. No text, no letters, no watermark."
+    # el modelo gratuito se pierde con prompts largos: sujeto primero, estilo corto, sin relleno
+    full = f"3D render of {prompt.rstrip('.')}, {style}"
     if cfg["provider"] == "fal":
         return _fal(full, out_path, cfg)
     if cfg["provider"] == "pollinations":
@@ -44,6 +45,9 @@ def _fal(prompt: str, out_path: Path, cfg: dict) -> Path:
     return out_path
 
 
+_last_call = 0.0
+
+
 def _pollinations(prompt: str, out_path: Path) -> Path:
     """Gratis y sin cuenta (image.pollinations.ai). Recorta la marca de agua inferior."""
     import time
@@ -52,8 +56,13 @@ def _pollinations(prompt: str, out_path: Path) -> Path:
     seed = int(hashlib.md5(prompt.encode()).hexdigest()[:6], 16)
     url = (f"https://image.pollinations.ai/prompt/{quote(prompt[:900])}"
            f"?width=768&height=1344&model=flux&nologo=true&enhance=false&seed={seed}")
+    global _last_call
     last = None
-    for attempt in range(12):  # el plan anónimo limita la concurrencia: reintentos con espera
+    for attempt in range(15):  # plan anónimo: 1 imagen / 45 s por IP; reintentos con espera
+        wait = 46 - (time.time() - _last_call)
+        if wait > 0:
+            time.sleep(wait)
+        _last_call = time.time()
         try:
             r = httpx.get(url, timeout=240, follow_redirects=True)
             if r.status_code == 200 and r.headers.get("content-type", "").startswith("image"):
@@ -68,7 +77,7 @@ def _pollinations(prompt: str, out_path: Path) -> Path:
             last = f"HTTP {r.status_code}"
         except httpx.HTTPError as e:
             last = repr(e)
-        time.sleep(min(15 * (attempt + 1), 90))
+        time.sleep(min(10 * (attempt + 1), 60))
     raise RuntimeError(f"Pollinations falló: {last}")
 
 

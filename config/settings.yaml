@@ -10,7 +10,11 @@ llm:
   effort: medium
 
 tts:
-  provider: edge             # edge (GRATIS, voz neuronal de Microsoft) | elevenlabs (de pago) | offline (pruebas)
+  provider: chatterbox       # chatterbox (GRATIS, local, la más natural) | edge (gratis, online) | elevenlabs (de pago) | offline (pruebas)
+  chatterbox_exaggeration: 0.45   # 0.3 tranquilo … 0.8 dramático
+  chatterbox_cfg: 0.5
+  chatterbox_speed: 1.06          # ritmo un poco más ágil para Shorts
+  chatterbox_voice_ref: ""        # opcional: wav de 10 s de una voz CON PERMISO para clonar su timbre
   edge_voice: en-US-AndrewMultilingualNeural   # por defecto; cada canal define la suya en channels.yaml
   edge_rate: "+8%"           # algo más rápido = más retención en Shorts
   elevenlabs_voice_id: ""     # rellena con tu voz elegida (ELEVENLABS_VOICE_ID también vale)
@@ -26,6 +30,8 @@ render:
   height: 1920
   fps: 30
   font: /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
+  caption_style: clean        # clean (minúsculas finas arriba, estilo explicativo) | bold (karaoke grande)
+  caption_font: Montserrat
   music_dir: assets/music     # pon aquí pistas libres de derechos (p. ej. Biblioteca de audio de YouTube)
   music_volume: 0.10
 

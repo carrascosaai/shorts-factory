@@ -95,6 +95,55 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     return path
 
 
+def build_ass_clean(words: list[dict], path: Path, W: int, H: int, font: str = "Montserrat") -> Path:
+    """Estilo "explicativo limpio": minúsculas finas en la parte alta. Las palabras van
+    apareciendo a medida que se dicen; las ya dichas se atenúan y la actual va en blanco
+    intenso y algo más gruesa. Frases cortas (máx. 2 líneas) que se cortan en la puntuación."""
+    header = f"""[Script Info]
+ScriptType: v4.00+
+PlayResX: {W}
+PlayResY: {H}
+WrapStyle: 0
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Clean,{font} Medium,66,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,0,2,8,90,90,{int(H * 0.17)},1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""
+    # frases: cortar en puntuación fuerte, o a ~30 caracteres / 6 palabras
+    groups, cur = [], []
+    for w in words:
+        cur.append(w)
+        chars = sum(len(x["word"]) + 1 for x in cur)
+        if w["word"][-1:] in ".!?" or (w["word"][-1:] in ",;:" and len(cur) >= 3) \
+                or chars > 30 or len(cur) >= 6:
+            groups.append(cur)
+            cur = []
+    if cur:
+        groups.append(cur)
+
+    def clean(t: str) -> str:
+        return t.lower().replace("{", "").replace("}", "")
+
+    lines = []
+    for gi, g in enumerate(groups):
+        g_end = groups[gi + 1][0]["start"] if gi + 1 < len(groups) else g[-1]["end"] + 0.4
+        for wi, w in enumerate(g):
+            s = w["start"]
+            e = g[wi + 1]["start"] if wi + 1 < len(g) else g_end
+            parts = []
+            for wj, x in enumerate(g[: wi + 1]):
+                if wj < wi:  # ya dicha: fina y atenuada
+                    parts.append(r"{\fn%s Light\1a&H60&}" % font + clean(x["word"]))
+                else:        # la que suena: blanca y más gruesa, con un leve halo
+                    parts.append(r"{\fn%s SemiBold\1a&H00&\blur0.6\fad(60,0)}" % font + clean(x["word"]))
+            lines.append(f"Dialogue: 0,{_ass_time(s)},{_ass_time(e)},Clean,,0,0,0,,{' '.join(parts)}")
+    path.write_text(header + "\n".join(lines) + "\n", encoding="utf-8")
+    return path
+
+
 def _ken_burns(img: Path, dur: float, out: Path, i: int, W: int, H: int, fps: int) -> Path:
     frames = max(int(dur * fps), 1)
     mode = i % 4
@@ -126,7 +175,10 @@ def render(beats: list[dict], images: list[Path], audio: Path, words: list[dict]
     _run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(concat_list),
           "-c", "copy", str(silent)])
 
-    ass = build_ass(words, workdir / "subs.ass", W, H, font)
+    if cfg.get("caption_style", "clean") == "clean":
+        ass = build_ass_clean(words, workdir / "subs.ass", W, H, cfg.get("caption_font", "Montserrat"))
+    else:
+        ass = build_ass(words, workdir / "subs.ass", W, H, font)
 
     # --- audio: voz + sfx + música ---
     inputs = ["-i", str(silent), "-i", str(audio)]

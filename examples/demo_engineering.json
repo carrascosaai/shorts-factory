@@ -1,0 +1,71 @@
+{
+ "title": "How your text crosses an ocean in a blink",
+ "hook": "Your text crosses an entire ocean faster than you can blink.",
+ "format_id": "journey_a_to_b",
+ "is_fiction_or_hypothetical": false,
+ "beats": [
+  {
+   "narration": "Your text crosses an entire ocean faster than you can blink. Here's the journey.",
+   "image_prompt": "a smartphone floating, glowing cyan light pulse rising from its screen",
+   "sfx": "impact"
+  },
+  {
+   "narration": "The moment you hit send, your phone turns it into radio waves and fires them at the nearest cell tower.",
+   "image_prompt": "a cell tower antenna mast with glowing cyan radio wave rings",
+   "sfx": "whoosh"
+  },
+  {
+   "narration": "The tower turns those waves into flashes of light. Billions every second. Inside a glass fiber thinner than a hair.",
+   "image_prompt": "a single glass optical fiber strand in extreme close up, bright cyan light pulses inside",
+   "sfx": "whoosh"
+  },
+  {
+   "narration": "That light races underground to a data center, where a router reads the address in millionths of a second.",
+   "image_prompt": "rows of server racks in a data center, cyan light trails on the floor",
+   "sfx": "whoosh"
+  },
+  {
+   "narration": "Then it reaches the coast. And dives into the ocean.",
+   "image_prompt": "a thick cable running from a beach down into deep dark water, glowing cyan",
+   "sfx": "riser"
+  },
+  {
+   "narration": "Almost all data between continents travels through cables lying on the sea floor. In the deep ocean, they're about as thick as a garden hose.",
+   "image_prompt": "a glowing cyan cable lying on the sandy ocean floor, deep blue water",
+   "sfx": "none"
+  },
+  {
+   "narration": "Light fades as it travels. So every fifty miles or so, a repeater on the seabed boosts it back to full strength.",
+   "image_prompt": "a metal cylinder repeater on the seabed attached to a cable, bright cyan flash",
+   "sfx": "impact"
+  },
+  {
+   "narration": "Thousands of miles later, it climbs ashore, jumps back into radio waves, and lights up a screen on the other side of the world.",
+   "image_prompt": "planet Earth from space with a glowing cyan arc of light across the ocean",
+   "sfx": "whoosh"
+  },
+  {
+   "narration": "All of that, in a fraction of a second.",
+   "image_prompt": "a stopwatch dissolving into cyan light particles",
+   "sfx": "none"
+  },
+  {
+   "narration": "And by the time you finish reading it, the reply is already on its way.",
+   "image_prompt": "a smartphone screen lighting up in the dark, cyan pulse of light arriving",
+   "sfx": "riser"
+  }
+ ],
+ "description": "From your thumb to a phone on another continent: radio waves, glass fibers thinner than a hair, and cables on the ocean floor. The whole trip takes a fraction of a second.",
+ "hashtags": [
+  "#engineering",
+  "#howitworks",
+  "#internet",
+  "#science",
+  "#shorts"
+ ],
+ "facts_to_verify": [
+  "~99% of intercontinental data goes via submarine cables",
+  "deep-sea cables ~17-20 mm diameter",
+  "repeaters roughly every 50-100 km"
+ ]
+}

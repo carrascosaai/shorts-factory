@@ -1,87 +1,63 @@
 # Catálogo de formatos. El optimizador (factory/optimizer.py) ajusta los pesos
 # automáticamente con los datos de YouTube Analytics. "weight" es el peso inicial.
-# Idioma del canal principal: inglés (audiencia US/UK/CA/AU = RPM más alto).
+# Nicho: "cómo funciona" la ingeniería del día a día, contado como un VIAJE
+# (de A a B paso a paso), con renders 3D limpios azul marino / cian.
 
 channel:
   language: en
-  niche: "mind-bending hypotheticals & extreme what-ifs"
-  voice_style: "fast, confident, slightly dramatic storyteller; no filler"
-  visual_style: "cinematic, hyper-detailed digital painting, dramatic lighting, high contrast, vertical 9:16 composition"
+  niche: "how everyday engineering really works, told as a journey"
+  voice_style: "calm, confident, curious narrator; short sentences; no filler, no hype words"
+  visual_style: "dark navy blue background, glowing cyan light, minimal 3D technical illustration, cinematic"
 
 formats:
-  - id: what_if_extreme
-    name: "What if...? (escenario extremo)"
+  - id: journey_a_to_b
+    name: "El viaje (de A a B)"
+    weight: 4
+    duration: [40, 55]
+    brief: >
+      Follow ONE thing (electricity, a drop of water, a text message, a package, a breath of
+      air, a sip of coffee...) from its origin to its destination, stage by stage. Each beat is
+      one physical stage you can picture as a single 3D object. Every stage adds a concrete
+      number (voltage, speed, distance, temperature, time). Hook = the surprising start/end
+      contrast. End by looping back to the start.
+    examples: ["How tap water gets from a river to your glass", "How a package crosses a country overnight"]
+
+  - id: inside_the_machine
+    name: "Por dentro de la máquina"
     weight: 3
-    duration: [25, 40]
+    duration: [35, 50]
     brief: >
-      A single extreme hypothetical (physics, space, human body, Earth) escalated
-      step by step with timestamps ("After 1 second... After 1 hour..."). Each beat
-      must be more extreme than the previous. Grounded in real science, clearly
-      framed as a hypothetical.
-    examples: ["What if Earth stopped spinning for 1 second?", "What if you fell into Jupiter?"]
+      Open up one everyday machine (microwave, fridge, jet engine, elevator, lock, toilet,
+      escalator) and walk through what happens inside, part by part, in the order it happens.
+      Each beat = one component doing one job. Reveal the "aha" mechanism in the middle.
+    examples: ["What actually happens inside a microwave", "How a fridge moves heat outside"]
 
-  - id: countdown_escalation
-    name: "Escalada numérica (1 → infinito)"
-    weight: 2
-    duration: [20, 35]
+  - id: hidden_infrastructure
+    name: "Infraestructura invisible"
+    weight: 3
+    duration: [40, 55]
     brief: >
-      Escalate a number or size in steps (1 ant, 1,000 ants, 1 billion ants...),
-      describing what happens at each step. Final step is absurd/surprising.
-    examples: ["What if a raindrop was the size of a car? A house? A city?"]
+      Reveal the giant hidden system behind something people use without thinking (sewers,
+      the power grid, undersea cables, air traffic control, GPS satellites, cold chains).
+      Scale numbers are the payoff. Real, verifiable facts only.
+    examples: ["What happens after you flush", "How GPS knows where you are"]
 
-  - id: impossible_choice
-    name: "Elección imposible / dilema"
-    weight: 2
-    duration: [20, 35]
-    brief: >
-      Present two extreme options, describe the hidden consequences of each,
-      reveal a twist that changes the obvious answer, end asking the viewer to
-      choose (drives comments). Never ask for likes/subs.
-    examples: ["$10M but you can never use the internet, or...?"]
-
-  - id: survival_sim
-    name: "Simulación de supervivencia"
+  - id: one_second_breakdown
+    name: "Un segundo a cámara lenta"
     weight: 2
     duration: [30, 45]
     brief: >
-      "You wake up in <extreme place>. You have X minutes." Second-person, present
-      tense, real survival facts, rising tension, decisive final second.
-    examples: ["You wake up on the Moon with 10 minutes of oxygen."]
+      Slow down something that takes under a second (a card payment, a camera shutter, an airbag,
+      a lightning strike, a sneeze of a car engine cylinder) into its micro-stages with real
+      timings. Escalating sense of speed.
+    examples: ["What happens in the 0.03 seconds an airbag inflates", "Your card tap, in slow motion"]
 
-  - id: unsolved_mystery
-    name: "Misterio sin resolver (real)"
-    weight: 1
-    duration: [30, 45]
-    brief: >
-      A REAL documented mystery or anomaly. Facts only; theories clearly labelled
-      as theories. Open with the most unsettling detail. Never invent facts.
-    examples: ["The signal from space that lasted 72 seconds (Wow! signal)"]
-
-  - id: micro_fiction_twist
-    name: "Micro-ficción con giro final"
+  - id: extreme_engineering
+    name: "Ingeniería extrema"
     weight: 2
-    duration: [25, 40]
+    duration: [35, 50]
     brief: >
-      An original sci-fi/thriller micro-story, clearly fiction ("Imagine..." /
-      "In the year 3021..."). Tension every 3 seconds; last line twists the
-      meaning of the first line so the loop rewatch makes sense.
-    examples: ["The last human gets a phone call."]
-
-  - id: scale_comparison
-    name: "Comparación de escala extrema"
-    weight: 1
-    duration: [20, 35]
-    brief: >
-      Compare something familiar with something unimaginably big/small/old/fast,
-      using relatable units. Ends on the most mind-blowing comparison.
-    examples: ["If Earth's history were 24 hours, humans appear at..."]
-
-  - id: future_timeline
-    name: "Línea temporal del futuro"
-    weight: 1
-    duration: [30, 45]
-    brief: >
-      Jump forward in time (100 years, 10,000 years, 1 billion years...) showing
-      what happens to Earth/humans/the Sun, based on scientific projections,
-      labelled as projections. Ends at the farthest, most poetic point.
-    examples: ["What Earth looks like in 1 billion years"]
+      How engineers solved one extreme problem (a bridge that moves, a skyscraper that sways on
+      purpose, a dam, a tunnel under the sea, a rocket engine). Problem -> clever solution ->
+      jaw-dropping number. No exaggeration beyond the facts.
+    examples: ["Why skyscrapers have a giant ball inside", "How they built a tunnel under the sea"]
