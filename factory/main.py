@@ -56,7 +56,7 @@ def build_video(script: dict, images: list[Path], workdir: Path, channel: dict) 
     (workdir / "words.json").write_text(json.dumps(words, ensure_ascii=False))
     out = workdir / "final.mp4"
     render.render(script["beats"], images, audio, words, workdir, out,
-                  font=channel.get("font_name", "DejaVu Sans"))
+                  font=channel.get("font_name", "DejaVu Sans"), mood=script.get("mood", "none"))
     return out, round(words[-1]["end"] + 0.25, 2)
 
 

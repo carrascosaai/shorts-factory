@@ -201,7 +201,7 @@ def _join_with_transitions(clips: list[Path], lens: list[float], ends: list[floa
 
 
 def render(beats: list[dict], images: list[Path], audio: Path, words: list[dict], workdir: Path,
-           out_path: Path, font: str = "DejaVu Sans") -> Path:
+           out_path: Path, font: str = "DejaVu Sans", mood: str = "none") -> Path:
     cfg = settings()["render"]
     W, H, fps = cfg["width"], cfg["height"], cfg["fps"]
     total = (words[-1]["end"] if words else 30.0) + 0.25
@@ -231,6 +231,15 @@ def render(beats: list[dict], images: list[Path], audio: Path, words: list[dict]
     filters, mix = [], ["[1:a]volume=1.0[voice]"]
     labels = ["[voice]"]
     n_in = 2
+    video_chain = f"[0:v]vignette=PI/5,noise=alls=5:allf=t,ass='{ass.as_posix()}'[vout]"
+    if cfg.get("motion_layer", True):  # capa animada por código encima de las imágenes
+        from . import motion
+        ov = motion.render_overlay(motion.build_plan(beats, times, words, mood, total),
+                                   workdir / "overlay.mov", W, H, fps)
+        inputs += ["-i", str(ov)]
+        video_chain = (f"[0:v]vignette=PI/5,noise=alls=5:allf=t[base];"
+                       f"[base][2:v]overlay=format=auto:shortest=1,ass='{ass.as_posix()}'[vout]")
+        n_in = 3
     for i, (b, (s, _)) in enumerate(zip(beats, times)):
         kind = b.get("sfx", "none")
         if i == 0 and kind == "none":
@@ -254,7 +263,7 @@ def render(beats: list[dict], images: list[Path], audio: Path, words: list[dict]
     fc = ";".join(mix + filters + [
         f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0:duration=first,"
         f"alimiter=limit=0.95,atrim=0:{total:.2f}[aout]",
-        f"[0:v]vignette=PI/5,noise=alls=5:allf=t,ass='{ass.as_posix()}'[vout]",
+        video_chain,
     ])
     _run(["ffmpeg", "-y", "-loglevel", "error", *inputs, "-filter_complex", fc,
           "-map", "[vout]", "-map", "[aout]", "-t", f"{total:.2f}",

@@ -142,18 +142,39 @@ SCRIPT_SCHEMA = {
                 "properties": {
                     "narration": {"type": "string"},
                     "image_prompt": {"type": "string", "description": "Detailed visual for a 9:16 image, no text in image"},
-                    "sfx": {"type": "string", "enum": ["none", "whoosh", "impact", "riser"]},
+                    "sfx": {"type": "string", "enum": ["none", "whoosh", "impact", "riser", "thunder", "swish"],
+                            "description": "Also picks the transition INTO this beat: impact/thunder = white "
+                                           "flash, whoosh = slide/zoom, riser = circle reveal, none = dissolve"},
+                    "overlay": {
+                        "type": "object",
+                        "description": "Animated on-screen graphic for this beat. Use 'chapter' for "
+                                       "countdowns/steps/dates (short text + sub), 'counter' when the "
+                                       "beat's key fact is a number (it counts up). Use on ~40% of beats.",
+                        "properties": {
+                            "type": {"type": "string", "enum": ["none", "chapter", "counter"]},
+                            "text": {"type": "string", "description": "chapter title, <= 16 chars"},
+                            "sub": {"type": "string", "description": "small line under it, <= 24 chars"},
+                            "value": {"type": "number", "description": "counter target number"},
+                            "prefix": {"type": "string"},
+                            "suffix": {"type": "string"},
+                            "label": {"type": "string", "description": "<= 24 chars"},
+                        },
+                        "required": ["type", "text", "sub", "value", "prefix", "suffix", "label"],
+                        "additionalProperties": False,
+                    },
                 },
-                "required": ["narration", "image_prompt", "sfx"],
+                "required": ["narration", "image_prompt", "sfx", "overlay"],
                 "additionalProperties": False,
             },
         },
+        "mood": {"type": "string", "enum": ["none", "rain", "sparks", "dust", "bubbles", "snow", "embers"],
+                 "description": "Animated particle layer over the whole video, matching the setting"},
         "description": {"type": "string", "description": "2-3 lines; clarify hypothetical/fiction when relevant"},
         "hashtags": {"type": "array", "items": {"type": "string"}},
         "is_fiction_or_hypothetical": {"type": "boolean"},
         "facts_to_verify": {"type": "array", "items": {"type": "string"}},
     },
-    "required": ["title", "hook", "beats", "description", "hashtags",
+    "required": ["title", "hook", "beats", "mood", "description", "hashtags",
                  "is_fiction_or_hypothetical", "facts_to_verify"],
     "additionalProperties": False,
 }
