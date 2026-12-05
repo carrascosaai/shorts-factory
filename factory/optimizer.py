@@ -15,7 +15,8 @@ import math
 import random
 from datetime import datetime, timedelta, timezone
 
-from .common import HISTORY, LEARNINGS, METRICS, WEIGHTS, append_jsonl, formats, now_utc, read_jsonl, write_jsonl
+from .common import (LEARNINGS, WEIGHTS, append_jsonl, channels, formats, history, metrics, now_utc,
+                     read_jsonl, write_jsonl)
 
 
 def _f(x) -> float:
@@ -25,11 +26,9 @@ def _f(x) -> float:
         return 0.0
 
 
-def score_videos() -> list[dict]:
-    hist = read_jsonl(HISTORY)
-    latest = {}
-    for m in read_jsonl(METRICS):
-        latest[m["video_id"]] = m
+def _score_channel(cid: str) -> list[dict]:
+    hist = read_jsonl(history(cid))
+    latest = {m["video_id"]: m for m in read_jsonl(metrics(cid))}
     cutoff = now_utc() - timedelta(hours=48)
     rows = []
     for h in hist:
@@ -37,24 +36,30 @@ def score_videos() -> list[dict]:
         m = latest.get(vid)
         if not vid or not m:
             continue
-        pub = datetime.fromisoformat(h.get("publish_at") or h["created_at"])
+        pub = datetime.fromisoformat((h.get("publish_at") or h["created_at"]).replace("Z", "+00:00"))
         if pub.tzinfo is None:
             pub = pub.replace(tzinfo=timezone.utc)
         if pub > cutoff:
             continue
         views = _f(m.get("views"))
-        rows.append({**h, "metrics": m, "views": views,
+        rows.append({**h, "channel": cid, "metrics": m, "views": views,
                      "avp": _f(m.get("averageViewPercentage")),
                      "engaged_ratio": (_f(m.get("engagedViews")) / views) if views and m.get("engagedViews") is not None else None,
                      "subs_per_k": _f(m.get("subscribersGained")) / views * 1000 if views else 0})
     if not rows:
         return []
+    # visualizaciones normalizadas DENTRO de cada canal (un canal nuevo no se compara con uno grande)
     max_log = max(math.log10(r["views"] + 1) for r in rows) or 1
     for r in rows:
         er = r["engaged_ratio"] if r["engaged_ratio"] is not None else 0.6
         r["score"] = (0.45 * min(r["avp"] / 120, 1) + 0.25 * min(er, 1)
                       + 0.20 * math.log10(r["views"] + 1) / max_log + 0.10 * min(r["subs_per_k"] / 5, 1))
     return rows
+
+
+def score_videos() -> list[dict]:
+    """Puntuaciones de todos los canales activos (cada formato aprende de todos los idiomas)."""
+    return [r for ch in channels() for r in _score_channel(ch["id"])]
 
 
 def update_weights() -> dict:
@@ -104,19 +109,20 @@ def pick_formats(n: int) -> list[dict]:
 def refresh_metrics() -> int:
     from . import youtube
 
-    data = youtube.fetch_video_metrics(days=28)
-    ts = now_utc().isoformat()
-    ours = {h.get("video_id") for h in read_jsonl(HISTORY)}
     n = 0
-    for vid, m in data.items():
-        if vid in ours:
-            append_jsonl(METRICS, {"video_id": vid, "ts": ts, **m})
-            n += 1
-    # compactar: conservar solo el último snapshot por vídeo
-    latest = {}
-    for m in read_jsonl(METRICS):
-        latest[m["video_id"]] = m
-    write_jsonl(METRICS, list(latest.values()))
+    for ch in channels():
+        cid = ch["id"]
+        if not youtube.configured(cid):
+            continue
+        data = youtube.fetch_video_metrics(cid, days=28)
+        ts = now_utc().isoformat()
+        ours = {h.get("video_id") for h in read_jsonl(history(cid))}
+        latest = {m["video_id"]: m for m in read_jsonl(metrics(cid))}
+        for vid, m in data.items():
+            if vid in ours:
+                latest[vid] = {"video_id": vid, "ts": ts, **m}
+                n += 1
+        write_jsonl(metrics(cid), list(latest.values()))
     return n
 
 
@@ -129,7 +135,7 @@ def write_learnings() -> str:
     from .common import settings
 
     def brief(r):
-        return {"format": r["format_id"], "title": r["title"], "hook": r.get("hook"),
+        return {"channel": r["channel"], "format": r["format_id"], "title": r["title"], "hook": r.get("hook"),
                 "duration_s": r.get("duration"), "views": r["views"], "avg_view_pct": r["avp"],
                 "engaged_ratio": r["engaged_ratio"], "subs_per_1k": round(r["subs_per_k"], 2)}
 
@@ -137,7 +143,8 @@ def write_learnings() -> str:
     prompt = (
         "You analyse YouTube Shorts performance. Compare TOP vs BOTTOM videos below and write "
         "at most 12 terse, actionable bullet rules for future scripts (hooks, topics, length, pacing, "
-        "endings, titles). Only claim patterns the data supports. Plain text bullets.\n\n"
+        "endings, titles). Note language-specific differences if the data shows them. "
+        "Only claim patterns the data supports. Plain text bullets.\n\n"
         f"TOP:\n{json.dumps([brief(r) for r in rows[:k]], indent=1)}\n\n"
         f"BOTTOM:\n{json.dumps([brief(r) for r in rows[-k:]], indent=1)}"
     )

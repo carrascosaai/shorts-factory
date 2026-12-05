@@ -27,8 +27,15 @@ SCOPES = [
 TOKEN_URI = "https://oauth2.googleapis.com/token"
 
 
-def auth_local(client_secret_file: str) -> None:
-    """Ejecutar en local: python -m factory.main auth --client-secret client_secret.json"""
+def _token_var(cid: str) -> str:
+    return f"YT_REFRESH_TOKEN_{cid.upper()}"
+
+
+def auth_local(client_secret_file: str, cid: str = "en") -> None:
+    """Ejecutar en local: python -m factory.main auth --client-secret client_secret.json --channel es
+
+    En la pantalla de Google elige la cuenta/canal de marca de ESE idioma.
+    """
     from google_auth_oauthlib.flow import InstalledAppFlow
 
     flow = InstalledAppFlow.from_client_secrets_file(client_secret_file, SCOPES)
@@ -36,28 +43,34 @@ def auth_local(client_secret_file: str) -> None:
     print("\n=== Guarda estos 3 valores como secretos del repositorio en GitHub ===")
     print(f"YT_CLIENT_ID={creds.client_id}")
     print(f"YT_CLIENT_SECRET={creds.client_secret}")
-    print(f"YT_REFRESH_TOKEN={creds.refresh_token}")
+    print(f"{_token_var(cid)}={creds.refresh_token}")
+    print("(YT_CLIENT_ID y YT_CLIENT_SECRET son los mismos para todos los canales)")
 
 
-def _creds() -> Credentials:
-    c = Credentials(None, refresh_token=env("YT_REFRESH_TOKEN"), token_uri=TOKEN_URI,
-                    client_id=env("YT_CLIENT_ID"), client_secret=env("YT_CLIENT_SECRET"), scopes=SCOPES)
-    return c
+def _refresh_token(cid: str) -> str | None:
+    # YT_REFRESH_TOKEN (sin sufijo) se acepta como alias del canal inglés
+    return env(_token_var(cid)) or (env("YT_REFRESH_TOKEN") if cid == "en" else None)
 
 
-def configured() -> bool:
-    return all(env(k) for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN"))
+def _creds(cid: str) -> Credentials:
+    return Credentials(None, refresh_token=_refresh_token(cid), token_uri=TOKEN_URI,
+                       client_id=env("YT_CLIENT_ID"), client_secret=env("YT_CLIENT_SECRET"), scopes=SCOPES)
 
 
-def yt():
-    return build("youtube", "v3", credentials=_creds(), cache_discovery=False)
+def configured(cid: str = "en") -> bool:
+    return bool(env("YT_CLIENT_ID") and env("YT_CLIENT_SECRET") and _refresh_token(cid))
 
 
-def yta():
-    return build("youtubeAnalytics", "v2", credentials=_creds(), cache_discovery=False)
+def yt(cid: str):
+    return build("youtube", "v3", credentials=_creds(cid), cache_discovery=False)
 
 
-def upload(video: Path, title: str, description: str, tags: list[str], publish_at_iso: str | None) -> str:
+def yta(cid: str):
+    return build("youtubeAnalytics", "v2", credentials=_creds(cid), cache_discovery=False)
+
+
+def upload(cid: str, lang: str, video: Path, title: str, description: str, tags: list[str],
+           publish_at_iso: str | None) -> str:
     cfg = settings()["upload"]
     status = {
         "privacyStatus": cfg["privacy"],
@@ -73,12 +86,12 @@ def upload(video: Path, title: str, description: str, tags: list[str], publish_a
             "description": description[:4900],
             "tags": [t.lstrip("#") for t in tags][:15],
             "categoryId": cfg["category_id"],
-            "defaultLanguage": "en",
-            "defaultAudioLanguage": "en",
+            "defaultLanguage": lang,
+            "defaultAudioLanguage": lang,
         },
         "status": status,
     }
-    req = yt().videos().insert(part="snippet,status", body=body,
+    req = yt(cid).videos().insert(part="snippet,status", body=body,
                                media_body=MediaFileUpload(str(video), chunksize=-1, resumable=True,
                                                           mimetype="video/mp4"))
     resp = None
@@ -87,8 +100,8 @@ def upload(video: Path, title: str, description: str, tags: list[str], publish_a
     return resp["id"]
 
 
-def channel_info() -> dict:
-    r = yt().channels().list(part="snippet,statistics", mine=True).execute()
+def channel_info(cid: str) -> dict:
+    r = yt(cid).channels().list(part="snippet,statistics", mine=True).execute()
     return r["items"][0] if r.get("items") else {}
 
 
@@ -96,11 +109,11 @@ BASE_METRICS = ("views,engagedViews,estimatedMinutesWatched,averageViewDuration,
                 "averageViewPercentage,subscribersGained,likes,comments,shares")
 
 
-def fetch_video_metrics(days: int = 28) -> dict[str, dict]:
+def fetch_video_metrics(cid: str, days: int = 28) -> dict[str, dict]:
     """{video_id: {métrica: valor}}. Incluye ingresos si el canal está monetizado."""
     end = date.today()
     start = end - timedelta(days=days)
-    api = yta()
+    api = yta(cid)
 
     def q(metrics: str) -> dict[str, dict]:
         r = api.reports().query(ids="channel==MINE", startDate=start.isoformat(), endDate=end.isoformat(),

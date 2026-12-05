@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       count:
-        description: "Vídeos a producir ahora (vacío = settings.yaml)"
+        description: "Vídeos maestros a producir ahora; cada uno sale en todos los canales activos (vacío = settings.yaml)"
         required: false
       upload:
         description: "Subir a YouTube"
@@ -29,7 +29,14 @@ jobs:
       ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID }}
       YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
       YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
-      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      # Un refresh token por canal/idioma (solo hacen falta los de canales activos)
+      YT_REFRESH_TOKEN_EN: ${{ secrets.YT_REFRESH_TOKEN_EN }}
+      YT_REFRESH_TOKEN_ES: ${{ secrets.YT_REFRESH_TOKEN_ES }}
+      YT_REFRESH_TOKEN_PT: ${{ secrets.YT_REFRESH_TOKEN_PT }}
+      YT_REFRESH_TOKEN_DE: ${{ secrets.YT_REFRESH_TOKEN_DE }}
+      YT_REFRESH_TOKEN_FR: ${{ secrets.YT_REFRESH_TOKEN_FR }}
+      YT_REFRESH_TOKEN_JA: ${{ secrets.YT_REFRESH_TOKEN_JA }}
+      CHANNELS: ${{ vars.CHANNELS }}   # p. ej. "en,es" (vacío = los enabled de channels.yaml)
       TTS_PROVIDER: ${{ vars.TTS_PROVIDER }}
       IMAGE_PROVIDER: ${{ vars.IMAGE_PROVIDER }}
       VIDEOS_PER_DAY: ${{ inputs.count || vars.VIDEOS_PER_DAY }}
@@ -41,7 +48,7 @@ jobs:
           cache: pip
       - name: Dependencias
         run: |
-          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg fonts-dejavu-core
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg fonts-dejavu-core fonts-noto-cjk
           pip install -r requirements.txt
       - name: Producción diaria
         if: ${{ github.event_name == 'schedule' || inputs.upload }}

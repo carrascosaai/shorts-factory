@@ -4,15 +4,108 @@
   "format_id": "what_if_extreme",
   "is_fiction_or_hypothetical": true,
   "beats": [
-    {"narration": "Earth just stopped spinning. For one second.", "image_prompt": "Planet Earth from space frozen mid-rotation, ominous red glow on the horizon, motion streaks halting", "sfx": "impact"},
-    {"narration": "But you didn't. You're still moving at a thousand miles an hour.", "image_prompt": "A person on a city street launched sideways into the air, buildings blurred, extreme motion", "sfx": "whoosh"},
-    {"narration": "So is every car, every tree, every ocean.", "image_prompt": "Giant ocean wave rising over a coastline, trees bending flat, cars sliding", "sfx": "whoosh"},
-    {"narration": "The atmosphere keeps going too. Winds faster than any tornado ever recorded.", "image_prompt": "Supersonic wind shredding a forest, debris flying horizontally, apocalyptic sky", "sfx": "riser"},
-    {"narration": "Then, one second later, Earth starts spinning again.", "image_prompt": "Earth from orbit resuming rotation, light streaks restarting across the planet surface", "sfx": "impact"},
-    {"narration": "And everything that flew east now gets hit from the other side.", "image_prompt": "Debris colliding in reverse direction over a ruined skyline, dramatic dust clouds", "sfx": "whoosh"},
-    {"narration": "One second. That's all it would take. So, which would you rather survive: the stop, or the restart?", "image_prompt": "Lone astronaut-like survivor on a hill watching a glowing horizon, silent aftermath", "sfx": "none"}
+    {
+      "narration": "Earth just stopped spinning. For one second.",
+      "image_prompt": "Planet Earth from space frozen mid-rotation, ominous red glow on the horizon, motion streaks halting",
+      "sfx": "impact"
+    },
+    {
+      "narration": "But you didn't. You're still moving at a thousand miles an hour.",
+      "image_prompt": "A person on a city street launched sideways into the air, buildings blurred, extreme motion",
+      "sfx": "whoosh"
+    },
+    {
+      "narration": "So is every car, every tree, every ocean.",
+      "image_prompt": "Giant ocean wave rising over a coastline, trees bending flat, cars sliding",
+      "sfx": "whoosh"
+    },
+    {
+      "narration": "The atmosphere keeps going too. Winds faster than any tornado ever recorded.",
+      "image_prompt": "Supersonic wind shredding a forest, debris flying horizontally, apocalyptic sky",
+      "sfx": "riser"
+    },
+    {
+      "narration": "Then, one second later, Earth starts spinning again.",
+      "image_prompt": "Earth from orbit resuming rotation, light streaks restarting across the planet surface",
+      "sfx": "impact"
+    },
+    {
+      "narration": "And everything that flew east now gets hit from the other side.",
+      "image_prompt": "Debris colliding in reverse direction over a ruined skyline, dramatic dust clouds",
+      "sfx": "whoosh"
+    },
+    {
+      "narration": "One second. That's all it would take. So, which would you rather survive: the stop, or the restart?",
+      "image_prompt": "Lone astronaut-like survivor on a hill watching a glowing horizon, silent aftermath",
+      "sfx": "none"
+    }
   ],
   "description": "A hypothetical scenario: what would really happen if Earth's rotation stopped for just one second? Based on real physics.",
-  "hashtags": ["whatif", "science", "space", "earth", "physics"],
-  "facts_to_verify": ["Equatorial rotation speed ~1,040 mph"]
+  "hashtags": [
+    "whatif",
+    "science",
+    "space",
+    "earth",
+    "physics"
+  ],
+  "facts_to_verify": [
+    "Equatorial rotation speed ~1,040 mph"
+  ],
+  "localized": {
+    "es": {
+      "title": "¿Y si la Tierra dejara de girar un segundo?",
+      "hook": "La Tierra acaba de dejar de girar. Durante un segundo.",
+      "format_id": "what_if_extreme",
+      "is_fiction_or_hypothetical": true,
+      "beats": [
+        {
+          "narration": "La Tierra acaba de dejar de girar. Durante un segundo.",
+          "image_prompt": "Planet Earth from space frozen mid-rotation, ominous red glow on the horizon, motion streaks halting",
+          "sfx": "impact"
+        },
+        {
+          "narration": "Pero tú no. Sigues moviéndote a más de mil seiscientos kilómetros por hora.",
+          "image_prompt": "A person on a city street launched sideways into the air, buildings blurred, extreme motion",
+          "sfx": "whoosh"
+        },
+        {
+          "narration": "Igual que cada coche, cada árbol, cada océano.",
+          "image_prompt": "Giant ocean wave rising over a coastline, trees bending flat, cars sliding",
+          "sfx": "whoosh"
+        },
+        {
+          "narration": "La atmósfera también sigue. Vientos más rápidos que cualquier tornado jamás registrado.",
+          "image_prompt": "Supersonic wind shredding a forest, debris flying horizontally, apocalyptic sky",
+          "sfx": "riser"
+        },
+        {
+          "narration": "Y un segundo después, la Tierra vuelve a girar.",
+          "image_prompt": "Earth from orbit resuming rotation, light streaks restarting across the planet surface",
+          "sfx": "impact"
+        },
+        {
+          "narration": "Y todo lo que salió volando hacia el este recibe el golpe desde el otro lado.",
+          "image_prompt": "Debris colliding in reverse direction over a ruined skyline, dramatic dust clouds",
+          "sfx": "whoosh"
+        },
+        {
+          "narration": "Un segundo. Es todo lo que haría falta. Entonces, ¿qué preferirías sobrevivir: el frenazo o el arranque?",
+          "image_prompt": "Lone astronaut-like survivor on a hill watching a glowing horizon, silent aftermath",
+          "sfx": "none"
+        }
+      ],
+      "description": "Un escenario hipotético: ¿qué pasaría de verdad si la Tierra dejara de girar solo un segundo? Basado en física real.",
+      "hashtags": [
+        "ysi",
+        "ciencia",
+        "espacio",
+        "tierra",
+        "fisica"
+      ],
+      "facts_to_verify": [
+        "Equatorial rotation speed ~1,040 mph"
+      ],
+      "language": "es"
+    }
+  }
 }

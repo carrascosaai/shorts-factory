@@ -1,7 +1,7 @@
 # Ajustes de producción. Cambia aquí el volumen sin tocar código.
 
 production:
-  videos_per_day: 4          # Fase 1. Ver docs/ESTRATEGIA.md para la rampa (4 → 8 → 12+)
+  videos_per_day: 4          # vídeos MAESTROS al día; cada uno se publica en todos los canales activos
   max_candidates_per_video: 4  # ideas generadas por cada vídeo final (se elige la mejor)
   quality_threshold: 7.5     # nota mínima (0-10) del juez de guiones; si no llega, se reescribe
 
@@ -11,7 +11,7 @@ llm:
 
 tts:
   provider: edge             # edge (gratis) | elevenlabs (mejor calidad, de pago)
-  edge_voice: en-US-AndrewMultilingualNeural
+  edge_voice: en-US-AndrewMultilingualNeural   # por defecto; cada canal define la suya en channels.yaml
   edge_rate: "+12%"           # algo más rápido = más retención en Shorts
   elevenlabs_voice_id: ""     # rellena con tu voz elegida (ELEVENLABS_VOICE_ID también vale)
   elevenlabs_model: eleven_multilingual_v2
@@ -31,10 +31,10 @@ render:
 
 upload:
   privacy: private            # private + publishAt = programado. El vídeo se hace público a su hora.
-  # Horas de publicación (UTC). Pensadas para EE. UU. (ET = UTC-5): 7am, 12pm, 4pm, 8pm ET...
+  # Franjas por defecto (UTC). Cada canal define las suyas en channels.yaml.
   slots_utc: ["12:00", "15:00", "17:00", "19:00", "21:00", "23:00", "01:00", "03:00",
               "13:30", "16:00", "20:00", "22:00"]
   category_id: "24"           # Entertainment
   contains_synthetic_media: true   # etiqueta oficial de contenido alterado/sintético
-  daily_quota_units: 10000    # cuota por defecto de la API de YouTube
+  daily_quota_units: 10000    # cuota de la API: es POR PROYECTO, la comparten todos los canales
   upload_cost_units: 1600     # coste de videos.insert

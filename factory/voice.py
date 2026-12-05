@@ -13,12 +13,16 @@ import httpx
 from .common import env, settings
 
 
-def synthesize(text: str, out_path: Path) -> tuple[Path, list[dict]]:
-    cfg = settings()["tts"]
+def synthesize(text: str, out_path: Path, channel: dict | None = None) -> tuple[Path, list[dict]]:
+    cfg = dict(settings()["tts"])
+    if channel:  # voz nativa de cada canal
+        cfg["edge_voice"] = channel.get("edge_voice") or cfg["edge_voice"]
+        cfg["elevenlabs_voice_id"] = channel.get("elevenlabs_voice_id") or cfg.get("elevenlabs_voice_id")
+        cfg["_lang"] = channel.get("language", "en")
     if cfg["provider"] == "elevenlabs":
         return _elevenlabs(text, out_path, cfg)
     if cfg["provider"] == "offline":
-        return _offline(text, out_path)
+        return _offline(text, out_path, cfg.get("_lang", "en"))
     return asyncio.run(_edge(text, out_path, cfg))
 
 
@@ -40,7 +44,7 @@ async def _edge(text: str, out_path: Path, cfg: dict) -> tuple[Path, list[dict]]
 
 
 def _elevenlabs(text: str, out_path: Path, cfg: dict) -> tuple[Path, list[dict]]:
-    voice_id = env("ELEVENLABS_VOICE_ID", cfg.get("elevenlabs_voice_id"))
+    voice_id = cfg.get("elevenlabs_voice_id") or env("ELEVENLABS_VOICE_ID")
     r = httpx.post(
         f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}/with-timestamps",
         headers={"xi-api-key": env("ELEVENLABS_API_KEY", "")},
@@ -70,12 +74,12 @@ def _elevenlabs(text: str, out_path: Path, cfg: dict) -> tuple[Path, list[dict]]
     return out_path, words
 
 
-def _offline(text: str, out_path: Path) -> tuple[Path, list[dict]]:
+def _offline(text: str, out_path: Path, lang: str = "en") -> tuple[Path, list[dict]]:
     """Solo para pruebas: espeak-ng + tiempos de palabra estimados (voz robótica)."""
     import subprocess
 
     wav = out_path.with_suffix(".wav")
-    subprocess.run(["espeak-ng", "-v", "en-us", "-s", "175", "-w", str(wav), text], check=True)
+    subprocess.run(["espeak-ng", "-v", "en-us" if lang == "en" else lang, "-s", "175", "-w", str(wav), text], check=True)
     dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
                                 "-of", "csv=p=0", str(wav)], capture_output=True, text=True).stdout)
     toks = text.split()

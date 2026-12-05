@@ -13,7 +13,7 @@ import json
 
 import anthropic
 
-from .common import HISTORY, LEARNINGS, formats, read_jsonl, settings
+from .common import LEARNINGS, formats, history, master_channel, read_jsonl, settings
 
 _client: anthropic.Anthropic | None = None
 
@@ -69,7 +69,7 @@ Retention craft:
 
 
 def _history_titles(limit: int = 300) -> list[str]:
-    return [h.get("title", "") for h in read_jsonl(HISTORY)][-limit:]
+    return [h.get("title", "") for h in read_jsonl(history(master_channel()["id"]))][-limit:]
 
 
 def _learnings() -> str:
@@ -211,3 +211,51 @@ def produce_script(fmt: dict) -> tuple[dict, dict]:
     script["format_id"] = fmt["id"]
     script["idea"] = best
     return script, verdict
+
+
+LOCALIZE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "title": {"type": "string"},
+        "hook": {"type": "string"},
+        "narrations": {"type": "array", "items": {"type": "string"},
+                       "description": "One narration per beat, same order and same count as the source"},
+        "description": {"type": "string"},
+        "hashtags": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["title", "hook", "narrations", "description", "hashtags"],
+    "additionalProperties": False,
+}
+
+
+def localize_script(script: dict, channel: dict) -> dict:
+    """Adapta (no traduce literalmente) un guion al idioma y la cultura de otro canal.
+
+    Mantiene el mismo número de beats para reutilizar las mismas imágenes y efectos.
+    """
+    n = len(script["beats"])
+    src = {"title": script["title"], "hook": script["hook"],
+           "narrations": [b["narration"] for b in script["beats"]],
+           "description": script["description"], "hashtags": script["hashtags"]}
+    user = f"""Localize this YouTube Short for a native {channel['language_name']} audience
+({channel['audience']}). This is transcreation, not literal translation:
+- The hook must hit as hard as the original in the first 2 seconds, using natural native phrasing.
+- Use {channel['units']} units and culturally natural references; keep every fact accurate.
+- Keep roughly the same spoken length per beat (the images are timed to each beat).
+- Exactly {n} narrations, same order and meaning per beat (beat i describes the same image).
+- Title <= 70 characters, curiosity-driven, native search wording. Hashtags in {channel['language_name']}.
+- Keep the hypothetical/fiction framing in the description if the source has it.
+
+SOURCE (English):
+{json.dumps(src, ensure_ascii=False, indent=2)}"""
+    for _ in range(2):
+        out = _call_json(SYSTEM, user, LOCALIZE_SCHEMA, max_tokens=8000)
+        if len(out["narrations"]) == n:
+            break
+        user += f"\n\nYour previous answer had {len(out['narrations'])} narrations. It MUST have exactly {n}."
+    else:
+        raise RuntimeError(f"Localización {channel['id']}: número de beats incorrecto")
+    loc = {**script, "title": out["title"], "hook": out["hook"], "description": out["description"],
+           "hashtags": out["hashtags"], "language": channel["language"],
+           "beats": [{**b, "narration": t} for b, t in zip(script["beats"], out["narrations"])]}
+    return loc

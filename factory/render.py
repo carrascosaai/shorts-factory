@@ -51,7 +51,7 @@ def _ass_time(t: float) -> str:
     return f"{int(h)}:{int(m):02d}:{s:05.2f}"
 
 
-def build_ass(words: list[dict], path: Path, W: int, H: int) -> Path:
+def build_ass(words: list[dict], path: Path, W: int, H: int, font: str = "DejaVu Sans") -> Path:
     """Subtítulos: grupos de hasta 3 palabras; la palabra que suena va en amarillo y algo mayor."""
     header = f"""[Script Info]
 ScriptType: v4.00+
@@ -60,7 +60,7 @@ PlayResY: {H}
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Main,DejaVu Sans,92,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,1,0,0,0,100,100,0,0,1,7,3,5,60,60,0,1
+Style: Main,{font},92,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,1,0,0,0,100,100,0,0,1,7,3,5,60,60,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -111,7 +111,7 @@ def _ken_burns(img: Path, dur: float, out: Path, i: int, W: int, H: int, fps: in
 
 
 def render(beats: list[dict], images: list[Path], audio: Path, words: list[dict], workdir: Path,
-           out_path: Path) -> Path:
+           out_path: Path, font: str = "DejaVu Sans") -> Path:
     cfg = settings()["render"]
     W, H, fps = cfg["width"], cfg["height"], cfg["fps"]
     total = (words[-1]["end"] if words else 30.0) + 0.25
@@ -126,7 +126,7 @@ def render(beats: list[dict], images: list[Path], audio: Path, words: list[dict]
     _run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(concat_list),
           "-c", "copy", str(silent)])
 
-    ass = build_ass(words, workdir / "subs.ass", W, H)
+    ass = build_ass(words, workdir / "subs.ass", W, H, font)
 
     # --- audio: voz + sfx + música ---
     inputs = ["-i", str(silent), "-i", str(audio)]

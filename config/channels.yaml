@@ -1,0 +1,84 @@
+# Un canal de YouTube por idioma. El canal "master" decide temas y formatos; el resto recibe
+# versiones LOCALIZADAS (no traducidas literalmente) de los mismos vídeos, con voz nativa,
+# subtítulos en su idioma y las MISMAS imágenes (el coste extra por idioma es mínimo).
+#
+# Para activar un canal: crea el canal en YouTube, autorízalo con
+#   python -m factory.main auth --client-secret client_secret.json --channel <id>
+# guarda el secreto YT_REFRESH_TOKEN_<ID> en GitHub y pon enabled: true.
+#
+# slots_utc = horas de publicación pensadas para la zona horaria principal de cada audiencia.
+
+channels:
+  - id: en
+    master: true
+    enabled: true
+    language: en
+    language_name: English
+    audience: "United States, United Kingdom, Canada, Australia"
+    units: imperial (add metric in brackets only when it helps)
+    edge_voice: en-US-AndrewMultilingualNeural
+    elevenlabs_voice_id: ""
+    font_name: DejaVu Sans
+    hashtags_extra: ["shorts"]
+    slots_utc: ["12:00", "15:00", "17:00", "19:00", "21:00", "23:00", "01:00", "03:00"]
+
+  - id: es
+    enabled: false          # actívalo en la semana 2 (ver docs/IDIOMAS.md)
+    language: es
+    language_name: "Spanish (neutral Latin American, understandable in Spain)"
+    audience: "Mexico, United States Hispanics, Spain, Colombia, Argentina"
+    units: metric
+    edge_voice: es-MX-JorgeNeural
+    elevenlabs_voice_id: ""
+    font_name: DejaVu Sans
+    hashtags_extra: ["shorts", "curiosidades"]
+    # España tarde-noche (17-22 h CET) y México tarde (13-20 h CST)
+    slots_utc: ["17:00", "19:00", "20:30", "22:00", "00:00", "02:00"]
+
+  - id: pt
+    enabled: false
+    language: pt
+    language_name: "Brazilian Portuguese"
+    audience: "Brazil"
+    units: metric
+    edge_voice: pt-BR-AntonioNeural
+    elevenlabs_voice_id: ""
+    font_name: DejaVu Sans
+    hashtags_extra: ["shorts", "curiosidades"]
+    slots_utc: ["14:00", "17:00", "20:00", "22:00", "00:00"]
+
+  - id: de
+    enabled: false
+    language: de
+    language_name: German
+    audience: "Germany, Austria, Switzerland"
+    units: metric
+    edge_voice: de-DE-ConradNeural
+    elevenlabs_voice_id: ""
+    font_name: DejaVu Sans
+    hashtags_extra: ["shorts"]
+    slots_utc: ["11:00", "15:00", "17:00", "19:00"]
+
+  - id: fr
+    enabled: false
+    language: fr
+    language_name: French
+    audience: "France, Belgium, Switzerland, Quebec"
+    units: metric
+    edge_voice: fr-FR-HenriNeural
+    elevenlabs_voice_id: ""
+    font_name: DejaVu Sans
+    hashtags_extra: ["shorts"]
+    slots_utc: ["11:30", "15:30", "17:30", "19:30"]
+
+  - id: ja
+    enabled: false          # requiere fuente CJK (el workflow instala fonts-noto-cjk)
+    language: ja
+    language_name: Japanese
+    audience: "Japan"
+    units: metric
+    edge_voice: ja-JP-KeitaNeural
+    elevenlabs_voice_id: ""
+    font_name: Noto Sans CJK JP
+    hashtags_extra: ["shorts"]
+    slots_utc: ["03:00", "09:00", "11:00", "13:00"]

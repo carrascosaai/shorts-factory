@@ -16,10 +16,35 @@ OUT = ROOT / "out"
 DATA.mkdir(exist_ok=True)
 OUT.mkdir(exist_ok=True)
 
-HISTORY = DATA / "history.jsonl"      # un registro por vídeo producido/subido
-METRICS = DATA / "metrics.jsonl"      # snapshots de analítica
-WEIGHTS = DATA / "format_weights.json"  # estado del optimizador
+WEIGHTS = DATA / "format_weights.json"  # estado del optimizador (global, todos los canales)
 LEARNINGS = DATA / "learnings.md"     # resumen de lo que funciona (se inyecta en los prompts)
+
+
+def history(cid: str) -> Path:
+    """Un registro por vídeo producido/subido en el canal cid."""
+    (DATA / cid).mkdir(parents=True, exist_ok=True)
+    return DATA / cid / "history.jsonl"
+
+
+def metrics(cid: str) -> Path:
+    """Último snapshot de analítica por vídeo del canal cid."""
+    (DATA / cid).mkdir(parents=True, exist_ok=True)
+    return DATA / cid / "metrics.jsonl"
+
+
+def channels(enabled_only: bool = True) -> list[dict]:
+    """Canales de config/channels.yaml; el master va primero. CHANNELS=en,es sobrescribe 'enabled'."""
+    chs = load_yaml("channels.yaml")["channels"]
+    forced = [c.strip() for c in os.environ.get("CHANNELS", "").split(",") if c.strip()]
+    if forced:
+        chs = [c for c in chs if c["id"] in forced]
+    elif enabled_only:
+        chs = [c for c in chs if c.get("enabled")]
+    return sorted(chs, key=lambda c: not c.get("master"))
+
+
+def master_channel() -> dict:
+    return next(c for c in load_yaml("channels.yaml")["channels"] if c.get("master"))
 
 
 def load_yaml(name: str) -> dict:

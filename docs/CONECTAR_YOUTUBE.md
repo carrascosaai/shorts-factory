@@ -36,17 +36,23 @@ No lo subas a GitHub (ya está en `.gitignore`).
 ```bash
 git clone <tu-repo-privado> && cd shorts-factory
 pip install -r requirements.txt
-python -m factory.main auth --client-secret client_secret.json
+python -m factory.main auth --client-secret client_secret.json --channel en
 ```
-Se abre el navegador → elige **la cuenta de marca del canal** → acepta. La terminal imprime
-`YT_CLIENT_ID`, `YT_CLIENT_SECRET` y `YT_REFRESH_TOKEN`.
+Se abre el navegador → elige **el canal de ese idioma** → acepta. La terminal imprime
+`YT_CLIENT_ID`, `YT_CLIENT_SECRET` y `YT_REFRESH_TOKEN_EN`.
+
+**Cada canal de idioma se autoriza igual**, con el mismo `client_secret.json`:
+`--channel es` → `YT_REFRESH_TOKEN_ES`, `--channel pt` → `YT_REFRESH_TOKEN_PT`, etc.
+Todos los canales pueden colgar de tu misma cuenta de Google (como canales de marca).
 
 ## 5. Secretos en GitHub
 Repositorio (privado) → Settings → Secrets and variables → Actions:
 
 | Tipo | Nombre | Valor |
 |---|---|---|
-| Secret | `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` | del paso 4 |
+| Secret | `YT_CLIENT_ID`, `YT_CLIENT_SECRET` | del paso 4 (comunes a todos los canales) |
+| Secret | `YT_REFRESH_TOKEN_EN`, `YT_REFRESH_TOKEN_ES`, … | uno por canal activo |
+| Variable (opcional) | `CHANNELS` | p. ej. `en,es`; si está vacía se usan los `enabled` de `config/channels.yaml` |
 | Secret | `ANTHROPIC_API_KEY` | https://console.anthropic.com → API keys |
 | Secret | `FAL_KEY` | https://fal.ai → API keys (imágenes) |
 | Secret (opcional) | `ELEVENLABS_API_KEY` | voz premium |
@@ -63,7 +69,7 @@ julio de 2020), y la cuota por defecto (10.000 unidades/día; cada subida cuesta
 1. Formulario: **YouTube API Services – Audit and Quota Extension Form**
    (https://support.google.com/youtube/contact/yt_api_form).
 2. Indica: uso propio en tu canal; la app sube contenido original generado por ti; cuota solicitada
-   ~50.000 unidades/día (≈30 subidas); enlaza el repositorio privado o una descripción del flujo y
+   unas 1.600 unidades × subidas diarias totales de TODOS tus canales (p. ej. 50.000/día ≈ 30 subidas); enlaza el repositorio privado o una descripción del flujo y
    adjunta capturas de la pantalla de consentimiento.
 3. Mientras se resuelve (suele tardar de días a unas semanas), usa `upload=false`: la fábrica
    produce los vídeos y tú los subes desde el artefacto con la app de YouTube (≈2 min/día), o
