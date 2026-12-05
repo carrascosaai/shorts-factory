@@ -5,6 +5,7 @@
   python -m factory.main analyze                                   # métricas + pesos + aprendizajes
   python -m factory.main daily                                     # lo que ejecuta GitHub Actions
   python -m factory.main demo --script examples/demo_script.json   # render sin LLM ni subida
+  python -m factory.main make --script guion.json --publish [--at auto|ISO]   # render + Buffer
 """
 from __future__ import annotations
 
@@ -122,6 +123,29 @@ def produce(count: int, upload: bool = True) -> list[dict]:
     return results
 
 
+def make(script_path: str, publish: bool, at: str | None) -> dict:
+    """Guion ya escrito (por Claude en la tarea diaria) -> vídeo -> publicación vía Buffer."""
+    from . import buffer
+    script = json.loads(Path(script_path).read_text())
+    ch = next(c for c in channels() if c.get("master"))
+    slug = f"{now_utc().strftime('%Y%m%d-%H%M')}-{slugify(script['title'])}"
+    base = OUT / now_utc().strftime("%Y-%m-%d") / slug
+    images = make_images(script, base / "images")
+    video, dur = build_video(script, images, base / ch["id"], ch)
+    rec = {"created_at": now_utc().isoformat(), "channel": ch["id"], "group": slugify(script["title"]),
+           "format_id": script.get("format_id"), "title": script["title"], "hook": script["hook"],
+           "duration": dur, "path": str(video.relative_to(OUT.parent)), "render_mode": script.get("render_mode", "images")}
+    if publish:
+        due = publish_slots(ch, 1)[0] if at == "auto" else at
+        rec.update(buffer.publish(video, script["title"], description_for(script, ch), slug=slug, due_at=due,
+                                  synthetic_realistic=script.get("render_mode") != "scene3d"))
+        rec["publish_at"] = due
+        print(f"[✓] En Buffer, publicación {due or 'inmediata'}: {script['title']}")
+    append_jsonl(history(ch["id"]), rec)
+    print(json.dumps(rec, indent=1, ensure_ascii=False))
+    return rec
+
+
 def analyze() -> None:
     if not any(youtube.configured(c["id"]) for c in channels()):
         print("YouTube no configurado; omito analítica.")
@@ -145,6 +169,10 @@ def main() -> None:
     p.add_argument("--no-upload", action="store_true")
     sub.add_parser("analyze")
     sub.add_parser("daily")
+    m = sub.add_parser("make")
+    m.add_argument("--script", required=True)
+    m.add_argument("--publish", action="store_true")
+    m.add_argument("--at", default=None, help="auto = siguiente hueco libre; ISO UTC; vacío = ya")
     d = sub.add_parser("demo")
     d.add_argument("--script", required=True)
     args = ap.parse_args()
@@ -161,6 +189,8 @@ def main() -> None:
         except Exception:
             traceback.print_exc()
         produce(settings()["production"]["videos_per_day"])
+    elif args.cmd == "make":
+        make(args.script, args.publish, args.at)
     elif args.cmd == "demo":
         script = json.loads(Path(args.script).read_text())
         base = OUT / "demo" / slugify(script["title"])

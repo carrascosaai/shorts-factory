@@ -9,3 +9,6 @@ google-auth-oauthlib>=1.2
 playwright>=1.48
 opencv-python-headless
 transformers
+chatterbox-tts==0.1.7
+faster-whisper>=1.2
+librosa>=0.11
