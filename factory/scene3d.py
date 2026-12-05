@@ -25,6 +25,8 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import {build} from '__SCENE__';
 
 const W=__W__,H=__H__,DATA=__DATA__;
@@ -36,12 +38,12 @@ const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x050b16);scene.fog=new THREE.FogExp2(0x050b16,0.035);
 const camera=new THREE.PerspectiveCamera(38,W/H,0.1,400);
 const pmrem=new THREE.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;scene.environmentIntensity=0.55;
-scene.add(new THREE.HemisphereLight(0x8fd8ff,0x0a1830,0.9));
+const hemi=new THREE.HemisphereLight(0x8fd8ff,0x0a1830,0.9);scene.add(hemi);
 const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(6,10,8);scene.add(key);
 const rim=new THREE.DirectionalLight(0x38c8ff,2.5);rim.position.set(-8,4,-10);scene.add(rim);
 const composer=new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene,camera));
-composer.addPass(new UnrealBloomPass(new THREE.Vector2(W,H),0.55,0.4,0.82));
+const bloom=new UnrealBloomPass(new THREE.Vector2(W,H),0.55,0.4,0.82);composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
 // ---------- utilidades para las escenas ----------
@@ -67,47 +69,118 @@ const arrow=(color,len=2)=>{ // flecha brillante (cuerpo + punta) que apunta a +
     head.position.y=L+0.2;grp.visible=L>0.02};grp.userData.mat=m;grp.userData.set(len);return grp};
 const edges=(mesh,color=0x6fe3ff,op=0.9)=>{const l=new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry,30),
   new THREE.LineBasicMaterial({color,transparent:true,opacity:op,toneMapped:false}));mesh.add(l);return l};
-const ctx={THREE,scene,camera,renderer,B,beatEnd,prog,ease,clamp,label,arrow,edges,total:DATA.total};
+// ---------- modelos 3D (glTF, CC0) y personajes animados ----------
+const loader=new GLTFLoader(),cache={};
+const loadGLTF=path=>cache[path]??=new Promise((ok,ko)=>loader.load('__MODELS__/'+path,ok,undefined,ko));
+const model=async(path,{scale=1,shadows=true}={})=>{ // copia de un modelo estático
+  const g=await loadGLTF(path),o=g.scene.clone(true);o.scale.setScalar(scale);
+  o.traverse(m=>{if(m.isMesh){m.castShadow=shadows;m.receiveShadow=shadows}});return o};
+// personaje con esqueleto: pose([[clip,tiempo,peso],...]) fija la animación exacta de ese fotograma
+// (determinista: el mismo t siempre da la misma postura, imprescindible al renderizar por fotogramas)
+const WEAPONS=/Knife|Crossbow|Throwable|Axe|Shield|Mug|Spellbook|Wand|Staff|Sword|Dagger/;
+const actor=async(path,{scale=1,keep=[]}={})=>{ // keep: nombres de armas/objetos a dejar visibles
+  const g=await loadGLTF(path),root=SkeletonUtils.clone(g.scene);root.scale.setScalar(scale);
+  root.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;
+    if(WEAPONS.test(m.name)&&!keep.includes(m.name))m.visible=false}});
+  const mixer=new THREE.AnimationMixer(root),clips={};for(const c of g.animations)clips[c.name]=c;
+  const pose=(list)=>{mixer.stopAllAction();
+    for(const [name,time,w=1] of list){const c=clips[name];if(!c)throw new Error('clip '+name);
+      const a=mixer.clipAction(c);a.play();a.setEffectiveWeight(w);a.time=c.duration?time%c.duration:0;
+      if(!name.match(/Loop|Idle|ing|Running|Walking/))a.time=Math.min(time,c.duration-1e-3)}
+    mixer.update(0)};
+  return {root,clips,pose,names:Object.keys(clips)}};
+// flecha amarilla de "mira aquí" (apunta hacia abajo; rebota sola con pointer.userData.at(t))
+const pointer=(color=0xffd23f,size=1)=>{const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({color,toneMapped:false,depthTest:false,transparent:true});
+  const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(-0.5,0.55);sh.lineTo(-0.2,0.55);sh.lineTo(-0.2,1.2);sh.lineTo(0.2,1.2);sh.lineTo(0.2,0.55);sh.lineTo(0.5,0.55);sh.closePath();
+  const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:0.12,bevelEnabled:false}),m);mesh.renderOrder=20;
+  const ol=new THREE.Mesh(mesh.geometry,new THREE.MeshBasicMaterial({color:0x111111,side:THREE.BackSide,depthTest:false}));ol.scale.setScalar(1.08);ol.renderOrder=19;
+  g.add(ol,mesh);g.scale.setScalar(size);g.userData.at=(t,k=1)=>{mesh.position.y=ol.position.y=0.15*Math.abs(Math.sin(t*6));g.visible=k>0.01;
+    g.scale.setScalar(size*Math.min(1,k*1.15));g.quaternion.copy(camera.quaternion)};return g};
+// etiqueta amarilla con cifra ("400 KM") y bocadillo ("!!")
+const badge=(text,o={})=>label(text,{color:'#111111',bg:'#ffd23f',weight:900,...o});
+const bubble=(text='!!')=>{const c=document.createElement('canvas'),g=c.getContext('2d');c.width=c.height=256;
+  g.fillStyle='#fff';g.strokeStyle='#222';g.lineWidth=8;g.beginPath();g.ellipse(128,110,104,84,0,0,6.283);g.moveTo(100,185);g.lineTo(90,245);g.lineTo(150,188);g.fill();g.stroke();
+  g.fillStyle='#e53935';g.font='900 110px Montserrat';g.textAlign='center';g.textBaseline='middle';g.fillText(text,128,114);
+  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false,fog:false}));sp.renderOrder=21;sp.scale.set(1,1,1);return sp};
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const ctx={THREE,scene,camera,renderer,B,beatEnd,prog,ease,clamp,label,arrow,edges,total:DATA.total,
+  hemi,key,rim,bloom,loadGLTF,model,actor,pointer,badge,bubble};
 const update=await build(ctx);
 window.renderAt=t=>{window.__t=t;update(t);composer.render()};
 window.__ready=true;
 </script></body></html>"""
 
 
+ARGS = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
+        "--allow-file-access-from-files", "--no-sandbox"]
+
+
+class _Server:
+    """Servidor HTTP local y temporal sobre la raíz del proyecto (los modelos glTF se cargan con fetch)."""
+
+    def __enter__(self):
+        import functools, http.server, threading
+        h = functools.partial(_QuietHandler, directory=str(ROOT.resolve()))
+        self.httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), h)
+        threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
+        self.base = f"http://127.0.0.1:{self.httpd.server_address[1]}"
+        return self
+
+    def __exit__(self, *a):
+        self.httpd.shutdown()
+
+
+import http.server as _hs
+
+
+class _QuietHandler(_hs.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+
+def page_html(base: str, scene: str, beat_starts: list[float], total: float, W: int, H: int) -> str:
+    return (HTML.replace("__JS__", f"{base}/assets/js").replace("__MODELS__", f"{base}/assets/models")
+            .replace("__SCENE__", f"{base}/assets/scenes/{scene}.js")
+            .replace("__W__", str(W)).replace("__H__", str(H))
+            .replace("__DATA__", json.dumps({"beats": beat_starts, "total": total})))
+
+
+def open_page(p, base: str, scene: str, beat_starts, total, W, H):
+    """Abre la escena en Chromium y espera a que esté lista; devuelve (browser, page, errores)."""
+    try:
+        b = p.chromium.launch(args=ARGS)
+    except Exception:
+        import glob
+        exe = sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))[-1]
+        b = p.chromium.launch(executable_path=exe, args=ARGS)
+    html = page_html(base, scene, beat_starts, total, W, H)
+    pg = b.new_page(viewport={"width": W, "height": H})
+    errors = []
+    pg.on("pageerror", lambda e: errors.append(str(e)))
+    pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+    url = base + "/__scene__.html"  # misma procedencia que los modelos y el JS
+    pg.route(url, lambda r: r.fulfill(body=html, content_type="text/html; charset=utf-8"))
+    pg.goto(url)
+    try:
+        pg.wait_for_function("window.__ready === true", timeout=120000)
+    except Exception:
+        b.close()
+        raise RuntimeError(f"La escena 3D no cargó: {errors[:5]}")
+    return b, pg, errors
+
+
 def render_scene(scene: str, beat_starts: list[float], total: float, out: Path,
                  W: int = 1080, H: int = 1920, fps: int = 30) -> Path:
     from playwright.sync_api import sync_playwright
 
-    js = (ROOT / "assets" / "js").resolve().as_uri()
-    mod = (ROOT / "assets" / "scenes" / f"{scene}.js").resolve().as_uri()
-    page = out.with_suffix(".html")
-    page.write_text(HTML.replace("__JS__", js).replace("__SCENE__", mod)
-                    .replace("__W__", str(W)).replace("__H__", str(H))
-                    .replace("__DATA__", json.dumps({"beats": beat_starts, "total": total})),
-                    encoding="utf-8")
     n = int(total * fps) + 1
     enc = subprocess.Popen(
         ["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", str(fps),
          "-c:v", "mjpeg", "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "16",
          "-pix_fmt", "yuv420p", str(out)], stdin=subprocess.PIPE)
-    with sync_playwright() as p:
-        args = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
-                "--allow-file-access-from-files", "--no-sandbox"]
-        try:
-            b = p.chromium.launch(args=args)
-        except Exception:
-            import glob
-            exe = sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))[-1]
-            b = p.chromium.launch(executable_path=exe, args=args)
-        pg = b.new_page(viewport={"width": W, "height": H})
-        errors = []
-        pg.on("pageerror", lambda e: errors.append(str(e)))
-        pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
-        pg.goto(page.resolve().as_uri())
-        try:
-            pg.wait_for_function("window.__ready === true", timeout=60000)
-        except Exception:
-            raise RuntimeError(f"La escena 3D no cargó: {errors[:5]}")
+    with _Server() as srv, sync_playwright() as p:
+        b, pg, errors = open_page(p, srv.base, scene, beat_starts, total, W, H)
         canvas = pg.locator("canvas")
         for i in range(n):
             pg.evaluate(f"renderAt({i / fps})")

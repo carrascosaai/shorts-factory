@@ -59,7 +59,8 @@ def build_video(script: dict, images: list[Path], workdir: Path, channel: dict) 
     out = workdir / "final.mp4"
     render.render(script["beats"], images, audio, words, workdir, out,
                   font=channel.get("font_name", "DejaVu Sans"), mood=script.get("mood", "none"),
-                  scene=script.get("scene") if script.get("render_mode") == "scene3d" else None)
+                  scene=script.get("scene") if script.get("render_mode") == "scene3d" else None,
+                  caption_style=script.get("caption_style"), highlight=script.get("highlight"))
     return out, round(words[-1]["end"] + 0.25, 2)
 
 

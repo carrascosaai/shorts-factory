@@ -1,0 +1,32 @@
+{
+ "title": "He knocked down a wall in his basement and found a lost city",
+ "hook": "In 1963, a man in Turkey knocked down a wall in his basement.",
+ "format_id": "unbelievable_true_story",
+ "render_mode": "scene3d",
+ "scene": "derinkuyu",
+ "mood": "dust",
+ "is_fiction_or_hypothetical": false,
+ "beats": [
+  {"narration": "In 1963, a man in Turkey knocked down a wall in his basement.", "sfx": "impact",
+   "overlay": {"type": "chapter", "text": "1963", "sub": "Cappadocia, Turkey"}},
+  {"narration": "Behind it, there was a tunnel. And it kept going down.", "sfx": "whoosh"},
+  {"narration": "Level after level, carved by hand into soft volcanic rock.", "sfx": "riser"},
+  {"narration": "Stables. Kitchens. Wells. Wine presses. Even a chapel.", "sfx": "swish"},
+  {"narration": "It went about eighteen stories deep, with room for twenty thousand people and their animals.", "sfx": "impact",
+   "overlay": {"type": "counter", "value": 20000, "label": "people underground"}},
+  {"narration": "Fresh air came down shafts more than fifty meters long.", "sfx": "whoosh"},
+  {"narration": "And when invaders came, they rolled giant stone doors shut. Doors that could only be moved from the inside.", "sfx": "impact"},
+  {"narration": "Parts of it may be over two thousand years old. And a tunnel links it to another underground city, miles away.", "sfx": "riser"},
+  {"narration": "So... what's behind the wall in your basement?", "sfx": "none"}
+ ],
+ "description": "In 1963 a man renovating his house in Cappadocia knocked down a wall and found Derinkuyu: an underground city about 85 m deep that could shelter around 20,000 people with their livestock. Rolling stone doors, 50+ m air shafts, and a tunnel to the city of Kaymakli.",
+ "hashtags": ["#history", "#derinkuyu", "#underground", "#mystery", "#shorts"],
+ "facts_to_verify": [
+  "Rediscovered in 1963 when a resident renovating his home knocked down a wall (Wikipedia: Derinkuyu underground city)",
+  "Depth ~85 m, commonly described as 18 levels/stories",
+  "Capacity ~20,000 people with livestock and food stores",
+  "Ventilation shafts ~55 m",
+  "Rolling stone doors operable only from inside",
+  "Earliest parts possibly Phrygian, 8th-7th c. BC; tunnel of ~8-9 km to Kaymakli"
+ ]
+}

@@ -120,6 +120,56 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     return path
 
 
+def build_ass_pop(words: list[dict], path: Path, W: int, H: int, font: str = "Montserrat",
+                  highlight: set[str] | None = None) -> Path:
+    """Estilo "pop" de los explicativos 3D virales: 1-3 palabras a la vez, centradas en mitad de
+    la pantalla, gruesas y con contorno; números y palabras clave del guion ("highlight") en
+    amarillo. Cada bloque entra con un pequeño rebote de escala."""
+    hl = {re.sub(r"[^\w]", "", h.lower()) for h in (highlight or set())}
+    header = f"""[Script Info]
+ScriptType: v4.00+
+PlayResX: {W}
+PlayResY: {H}
+WrapStyle: 0
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Pop,{font} ExtraBold,84,&H00FFFFFF,&H00FFFFFF,&H00101010,&H90000000,0,0,0,0,100,100,1,0,1,6,3,5,80,80,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""
+    groups, cur = [], []
+    for w in words:
+        cur.append(w)
+        chars = sum(len(x["word"]) + 1 for x in cur)
+        if w["word"][-1:] in ".!?,;:" or chars > 16 or len(cur) >= 3:
+            groups.append(cur)
+            cur = []
+    if cur:
+        groups.append(cur)
+    NUMS = {"one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven",
+            "twelve", "fifteen", "eighteen", "twenty", "thirty", "forty", "fifty", "hundred", "thousand",
+            "million", "billion", "never", "only", "nobody"}
+
+    def word(t: str) -> str:
+        bare = re.sub(r"[^\w]", "", t.lower())
+        txt = t.upper().replace("{", "").replace("}", "")
+        if any(c.isdigit() for c in bare) or bare in NUMS or bare in hl:
+            return "{\\c&H2FD4FF&}" + txt + "{\\c&HFFFFFF&}"
+        return txt
+
+    lines = []
+    for gi, g in enumerate(groups):
+        s = g[0]["start"]
+        e = groups[gi + 1][0]["start"] if gi + 1 < len(groups) else g[-1]["end"] + 0.4
+        txt = " ".join(word(w["word"]) for w in g)
+        anim = "{\\pos(%d,%d)\\fscx80\\fscy80\\t(0,90,\\fscx108\\fscy108)\\t(90,160,\\fscx100\\fscy100)}" % (W // 2, int(H * 0.56))
+        lines.append(f"Dialogue: 0,{_ass_time(s)},{_ass_time(e)},Pop,,0,0,0,,{anim}{txt}")
+    path.write_text(header + "\n".join(lines) + "\n", encoding="utf-8")
+    return path
+
+
 def build_ass_clean(words: list[dict], path: Path, W: int, H: int, font: str = "Montserrat") -> Path:
     """Estilo "explicativo limpio": minúsculas finas en la parte alta. Las palabras van
     apareciendo a medida que se dicen; las ya dichas se atenúan y la actual va en blanco
@@ -223,10 +273,14 @@ def _join_with_transitions(clips: list[Path], lens: list[float], ends: list[floa
 
 def render(beats: list[dict], images: list[Path], audio: Path, words: list[dict], workdir: Path,
            out_path: Path, font: str = "DejaVu Sans", mood: str = "none",
-           scene: str | None = None) -> Path:
+           scene: str | None = None, caption_style: str | None = None,
+           highlight: list[str] | None = None) -> Path:
     """scene: si se da, el vídeo base es una escena 3D programada (assets/scenes/<scene>.js)
     en vez de imágenes IA."""
-    cfg = settings()["render"]
+    cfg = dict(settings()["render"])
+    if caption_style:
+        cfg["caption_style"] = caption_style
+    cfg["_highlight"] = highlight or []
     W, H, fps = cfg["width"], cfg["height"], cfg["fps"]
     total = (words[-1]["end"] if words else 30.0) + 0.25
     times = beat_times(beats, words, total)
@@ -265,7 +319,11 @@ def _finish(beats, times, words, audio, silent, workdir, out_path, total, font, 
     """Subtítulos + capa animada + voz, efectos, ambiente y música sobre el vídeo base."""
     W, H, fps = cfg["width"], cfg["height"], cfg["fps"]
 
-    if cfg.get("caption_style", "clean") == "clean":
+    style = cfg.get("caption_style", "clean")
+    if style == "pop":
+        ass = build_ass_pop(words, workdir / "subs.ass", W, H, cfg.get("caption_font", "Montserrat"),
+                            set(cfg.get("_highlight", [])))
+    elif style == "clean":
         ass = build_ass_clean(words, workdir / "subs.ass", W, H, cfg.get("caption_font", "Montserrat"))
     else:
         ass = build_ass(words, workdir / "subs.ass", W, H, font)
