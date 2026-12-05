@@ -136,6 +136,13 @@ def make(script_path: str, publish: bool, at: str | None) -> dict:
            "format_id": script.get("format_id"), "title": script["title"], "hook": script["hook"],
            "duration": dur, "path": str(video.relative_to(OUT.parent)), "render_mode": script.get("render_mode", "images")}
     if publish:
+        if video.stat().st_size > 60e6:  # GitHub raw admite <100 MB; Buffer/YouTube van mejor ligeros
+            import subprocess
+            small = video.with_name("upload.mp4")
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(video), "-c:v", "libx264", "-preset", "slow",
+                            "-crf", "21", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k",
+                            "-movflags", "+faststart", str(small)], check=True)
+            video = small
         due = publish_slots(ch, 1)[0] if at == "auto" else at
         rec.update(buffer.publish(video, script["title"], description_for(script, ch), slug=slug, due_at=due,
                                   synthetic_realistic=script.get("render_mode") != "scene3d"))
