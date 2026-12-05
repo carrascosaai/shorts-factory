@@ -5,3 +5,4 @@ client_secret*.json
 token*.json
 .env
 demo_short.mp4
+demo_short_es.mp4
