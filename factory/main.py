@@ -42,6 +42,8 @@ def publish_slots(channel: dict, n: int) -> list[str]:
 
 def make_images(script: dict, workdir: Path) -> list[Path]:
     workdir.mkdir(parents=True, exist_ok=True)
+    if script.get("render_mode") == "scene3d":  # escena 3D programada: no hacen falta imágenes IA
+        return []
     style = formats()["channel"]["visual_style"]
     return [visuals.generate(b["image_prompt"], workdir / f"img_{i:02d}.jpg", style)
             for i, b in enumerate(script["beats"])]
@@ -56,7 +58,8 @@ def build_video(script: dict, images: list[Path], workdir: Path, channel: dict) 
     (workdir / "words.json").write_text(json.dumps(words, ensure_ascii=False))
     out = workdir / "final.mp4"
     render.render(script["beats"], images, audio, words, workdir, out,
-                  font=channel.get("font_name", "DejaVu Sans"), mood=script.get("mood", "none"))
+                  font=channel.get("font_name", "DejaVu Sans"), mood=script.get("mood", "none"),
+                  scene=script.get("scene") if script.get("render_mode") == "scene3d" else None)
     return out, round(words[-1]["end"] + 0.25, 2)
 
 

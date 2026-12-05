@@ -1,0 +1,67 @@
+{
+ "title": "Why a 100,000 ton steel ship doesn't sink",
+ "hook": "A steel ship can weigh a hundred thousand tons. So why doesn't it sink?",
+ "format_id": "hidden_tech",
+ "render_mode": "scene3d",
+ "scene": "ship_buoyancy",
+ "is_fiction_or_hypothetical": false,
+ "beats": [
+  {
+   "narration": "A steel ship can weigh a hundred thousand tons. So why doesn't it sink?",
+   "sfx": "impact",
+   "overlay": {
+    "type": "counter",
+    "value": 100000,
+    "suffix": " tons",
+    "label": "of steel"
+   }
+  },
+  {
+   "narration": "Drop a solid block of steel in water, and it goes straight to the bottom.",
+   "sfx": "whoosh"
+  },
+  {
+   "narration": "Steel is almost eight times denser than water.",
+   "sfx": "none"
+  },
+  {
+   "narration": "But shape that same steel into a hollow hull, and everything changes.",
+   "sfx": "riser"
+  },
+  {
+   "narration": "The hull pushes water out of the way. And that water pushes back.",
+   "sfx": "whoosh"
+  },
+  {
+   "narration": "That push is equal to the weight of all the water the ship moves aside. It's called Archimedes' principle.",
+   "sfx": "none"
+  },
+  {
+   "narration": "As long as the hull moves more water than it weighs, it floats.",
+   "sfx": "impact"
+  },
+  {
+   "narration": "Load too much cargo, and the ship sinks lower and lower, until the water can't push back hard enough.",
+   "sfx": "riser"
+  },
+  {
+   "narration": "That's why every ship has a line painted on its side. Cross it, and the ocean wins.",
+   "sfx": "impact"
+  }
+ ],
+ "description": "Steel is almost 8 times denser than water, yet ships weighing 100,000+ tons float. The secret is shape: Archimedes' principle.",
+ "hashtags": [
+  "#physics",
+  "#engineering",
+  "#ships",
+  "#howitworks",
+  "#shorts"
+ ],
+ "facts_to_verify": [
+  "steel density ~7.85 g/cm3 vs water 1.0",
+  "largest ships exceed 100,000 tons",
+  "buoyant force = weight of displaced water",
+  "load line (Plimsoll line) marks max safe loading"
+ ],
+ "mood": "bubbles"
+}

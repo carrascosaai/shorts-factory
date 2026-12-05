@@ -93,7 +93,7 @@ def build_plan(beats: list[dict], times: list[tuple[float, float]], words: list[
                mood: str, total: float) -> dict:
     overlays, flashes = [], []
     for b, (s, e) in zip(beats, times):
-        if b.get("sfx") in ("thunder", "impact"):
+        if b.get("sfx") == "thunder":
             flashes.append(round(s, 3))
         o = b.get("overlay")
         if o and o.get("type") in ("chapter", "counter"):

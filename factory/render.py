@@ -222,11 +222,19 @@ def _join_with_transitions(clips: list[Path], lens: list[float], ends: list[floa
 
 
 def render(beats: list[dict], images: list[Path], audio: Path, words: list[dict], workdir: Path,
-           out_path: Path, font: str = "DejaVu Sans", mood: str = "none") -> Path:
+           out_path: Path, font: str = "DejaVu Sans", mood: str = "none",
+           scene: str | None = None) -> Path:
+    """scene: si se da, el vídeo base es una escena 3D programada (assets/scenes/<scene>.js)
+    en vez de imágenes IA."""
     cfg = settings()["render"]
     W, H, fps = cfg["width"], cfg["height"], cfg["fps"]
     total = (words[-1]["end"] if words else 30.0) + 0.25
     times = beat_times(beats, words, total)
+    if scene:
+        from . import scene3d
+        silent = scene3d.render_scene(scene, [s for s, _ in times], total, workdir / "video_silent.mp4",
+                                      W, H, fps)
+        return _finish(beats, times, words, audio, silent, workdir, out_path, total, font, mood, cfg)
 
     rnd = random.Random(len(words))
     trans = [("none", 0.0)] + [rnd.choice(TRANSITIONS.get(b.get("sfx", "none"), TRANSITIONS["none"]))
@@ -250,6 +258,12 @@ def render(beats: list[dict], images: list[Path], audio: Path, words: list[dict]
             clips.append(_ken_burns(img, L, clip, i, W, H, fps))
     silent = workdir / "video_silent.mp4"
     _join_with_transitions(clips, lens, ends, trans, silent, fps)
+    return _finish(beats, times, words, audio, silent, workdir, out_path, total, font, mood, cfg)
+
+
+def _finish(beats, times, words, audio, silent, workdir, out_path, total, font, mood, cfg) -> Path:
+    """Subtítulos + capa animada + voz, efectos, ambiente y música sobre el vídeo base."""
+    W, H, fps = cfg["width"], cfg["height"], cfg["fps"]
 
     if cfg.get("caption_style", "clean") == "clean":
         ass = build_ass_clean(words, workdir / "subs.ass", W, H, cfg.get("caption_font", "Montserrat"))
