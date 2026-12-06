@@ -18,7 +18,7 @@ la voz; three.js las escenas 3D; Buffer (gratis) publica en el canal "Wait, That
    `caption_style: "pop"`, `highlight` con 6-10 palabras clave).
    - Si el tema se explica mejor en 3D (cortes transversales, máquinas, escalas, lugares):
      `render_mode: "scene3d"` y escribir `assets/scenes/<nombre>.js` (ver `derinkuyu.js` y
-     `ship_buoyancy.js`; personajes en `assets/models/kaykit`, flechas/etiquetas: pointer, badge,
+     `ship_buoyancy.js`; personajes en `assets/models/kaykit`, flechas/etiquetas: pointer, badge, counter (cifra dorada que sube), stamp (sello rojo que golpea), silhouette (personas anónimas negras con borde brillante),
      bubble). Revisar con capturas antes del render final.
    - Si no: imágenes IA (`image_prompt` por beat).
 5. `python -m factory.main make --script scripts/<archivo>.json --publish --at auto`

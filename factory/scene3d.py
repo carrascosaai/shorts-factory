@@ -103,9 +103,39 @@ const bubble=(text='!!')=>{const c=document.createElement('canvas'),g=c.getConte
   g.fillStyle='#e53935';g.font='900 110px Montserrat';g.textAlign='center';g.textBaseline='middle';g.fillText(text,128,114);
   const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false,fog:false}));sp.renderOrder=21;sp.scale.set(1,1,1);return sp};
+// contador dorado que sube (estilo "194.193"): sp.userData.at(k) con k 0..1 = progreso del conteo
+const counter=(value,{label:sub='',prefix='',suffix='',sep=',',decimals=0}={})=>{const c=document.createElement('canvas'),g=c.getContext('2d');c.width=1024;c.height=360;
+  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false,fog:false}));sp.renderOrder=22;sp.scale.set(2.8,0.98,1);
+  const fmt=v=>{const [i,d]=v.toFixed(decimals).split('.');return prefix+i.replace(/\B(?=(\d{3})+(?!\d))/g,sep)+(d?'.'+d:'')+suffix};
+  const draw=v=>{g.clearRect(0,0,1024,360);g.fillStyle='rgba(15,15,18,0.82)';g.beginPath();g.roundRect(40,20,944,320,40);g.fill();
+    g.strokeStyle='#b8860b';g.lineWidth=6;g.stroke();g.textAlign='center';g.textBaseline='middle';g.font='900 190px Montserrat';
+    const gr=g.createLinearGradient(0,60,0,250);gr.addColorStop(0,'#fff3b0');gr.addColorStop(0.5,'#ffd23f');gr.addColorStop(1,'#c8901a');
+    g.lineWidth=14;g.strokeStyle='#2a1a00';g.strokeText(fmt(v),512,sub?150:180);g.fillStyle=gr;g.fillText(fmt(v),512,sub?150:180);
+    if(sub){g.font='800 54px Montserrat';g.fillStyle='#ffffff';g.fillText(sub,512,290)}tex.needsUpdate=true};
+  let last=null;sp.userData.at=(k)=>{k=clamp(k,0,1);const v=value*(1-Math.pow(1-k,3));const key=v.toFixed(decimals);
+    sp.visible=k>0;if(key!==last){draw(v);last=key}};return sp};
+// sello rojo que cae de golpe ("¿REAL?"): sp.userData.at(k) con k 0..1 desde que aparece
+const stamp=(text,{color='#e53935',rot=-0.18}={})=>{const c=document.createElement('canvas'),g=c.getContext('2d');g.font='900 120px Montserrat';
+  const w=Math.ceil(g.measureText(text).width)+120;c.width=w;c.height=220;g.font='900 120px Montserrat';
+  g.strokeStyle=color;g.lineWidth=14;g.beginPath();g.roundRect(14,14,w-28,192,22);g.stroke();g.fillStyle=color;g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2,116);
+  g.globalCompositeOperation='destination-out';for(let i=0;i<260;i++){g.globalAlpha=Math.random()*0.6;g.fillRect(Math.random()*w,Math.random()*220,3+Math.random()*6,2+Math.random()*4)}
+  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+  const mat=new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false,fog:false,rotation:rot});const sp=new THREE.Sprite(mat);sp.renderOrder=23;
+  const base=[w/220*0.8,0.8];sp.userData.at=(k)=>{sp.visible=k>0;const e=k<0.25?2.2-1.2*ease(k/0.25):1;sp.scale.set(base[0]*e,base[1]*e,1);mat.opacity=Math.min(1,k*6)};return sp};
+// silueta negra con borde brillante (personas anónimas, nunca caras): silhouette(actor.root,'#ffd23f')
+// devuelve el root; root.userData.glow(k) ajusta la intensidad del borde (0 = silueta pura)
+const silhouette=(root,glow='#ffd23f')=>{const u={gc:{value:new THREE.Color(glow)},gk:{value:1}};
+  const mat=new THREE.MeshLambertMaterial({color:0x000000});
+  mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,u);
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vN;varying vec3 vV;')
+      .replace('#include <project_vertex>','#include <project_vertex>\nvN=normalize(normalMatrix*objectNormal);vV=-mvPosition.xyz;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 gc;uniform float gk;varying vec3 vN;varying vec3 vV;')
+      .replace('#include <dithering_fragment>','#include <dithering_fragment>\nfloat fr=pow(1.0-abs(dot(normalize(vN),normalize(vV))),5.0);gl_FragColor.rgb+=gc*fr*1.1*gk;')};
+  root.traverse(o=>{if(o.isMesh||o.isSkinnedMesh)o.material=mat});root.userData.glow=k=>{u.gk.value=k};return root};
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const ctx={THREE,scene,camera,renderer,B,beatEnd,prog,ease,clamp,label,arrow,edges,total:DATA.total,
-  hemi,key,rim,bloom,loadGLTF,model,actor,pointer,badge,bubble};
+  hemi,key,rim,bloom,loadGLTF,model,actor,pointer,badge,bubble,counter,stamp,silhouette};
 const update=await build(ctx);
 window.renderAt=t=>{window.__t=t;update(t);composer.render()};
 window.__ready=true;

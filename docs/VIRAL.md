@@ -28,5 +28,20 @@ desastres y supervivencia · dinero y récords.
 - Información falsa o engañosa, clickbait que no se cumple, personas reales en escenas inventadas.
 - Reutilizar material ajeno. Todo lo nuestro es original (3D propio, imágenes generadas, voz propia).
 
+## Referencias analizadas (vídeos de otros canales que triunfan)
+- 2026-12-06, Reel 3D de siluetas (≈227 mil likes): figuras negras anónimas en una calle nocturna
+  low-poly con luces cálidas; una silueta se ilumina con borde amarillo al ser "señalada"; sello
+  rojo inclinado que cae de golpe con la pregunta provocadora; giro de cámara a la calle vacía con
+  líneas de luz; cierre con mapa 3D, chinchetas y **contador dorado enorme** que sube hasta la cifra
+  exacta. Subtítulos 1-3 palabras arriba-centro con la palabra clave en rojo/amarillo.
+- 2026-12-06, Reel 2D plano (≈30 mil likes): personaje cartoon sencillo delante de un fondo de
+  público repetido, trofeo dorado que entra con confeti, documentos que aparecen a los lados,
+  cifra final en placa dorada ("30.000 €"). Un elemento nuevo cada ~1,5 s.
+- Qué copiamos (formato, nunca el contenido ni los temas políticos/divisivos, que hunden la
+  monetización): siluetas anónimas con borde brillante (`silhouette`), sello que golpea
+  (`stamp`), contador dorado que cuenta hacia arriba (`counter`), mapa + chinchetas para
+  "¿cuántos hay?", pregunta directa al espectador en 2.ª persona ("You walk past…"), y la cifra
+  exacta como clímax (194,193 retiene más que "casi 200.000").
+
 ## Aprendizajes del canal (añadir aquí, con fecha, tras mirar `python -m factory.stats`)
 - 2026-12-06: primeros vídeos (Derinkuyu 3D, gamba pistola). Aún sin datos.
