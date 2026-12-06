@@ -1,0 +1,88 @@
+{
+ "title": "This tiny shrimp makes heat nearly as hot as the Sun",
+ "hook": "This tiny shrimp makes heat nearly as hot as the Sun.",
+ "format_id": "hidden_tech",
+ "render_mode": "images",
+ "mood": "bubbles",
+ "is_fiction_or_hypothetical": false,
+ "caption_style": "pop",
+ "beats": [
+  {
+   "narration": "This tiny shrimp makes heat nearly as hot as the Sun.",
+   "sfx": "impact",
+   "image_prompt": "extreme macro underwater photo of a small translucent orange pistol shrimp with one huge oversized claw raised, on a coral reef at night, glowing rim light, dark blue background, particles in water"
+  },
+  {
+   "narration": "It's the pistol shrimp. About two inches long, with one giant claw.",
+   "sfx": "whoosh",
+   "image_prompt": "macro underwater photo of a pistol shrimp peeking out of a burrow in sand, one enormous claw almost as big as its body, reef background, soft caustic light"
+  },
+  {
+   "narration": "When it snaps that claw shut, it fires a jet of water so fast it tears the water apart.",
+   "sfx": "swish",
+   "image_prompt": "high speed macro photograph of a shrimp claw snapping shut underwater, a violent jet of water shooting out with a streak of tiny bubbles, motion blur, dramatic blue lighting"
+  },
+  {
+   "narration": "That leaves a bubble. And when the bubble collapses, for a split second, it hits about 4,700 degrees Celsius.",
+   "sfx": "impact",
+   "overlay": {
+    "type": "counter",
+    "value": 4700,
+    "label": "°C inside the bubble"
+   },
+   "image_prompt": "a single glowing collapsing cavitation bubble underwater in front of a shrimp claw, white hot orange core, shockwave ring, dark blue water, scientific macro photography"
+  },
+  {
+   "narration": "It even gives off a tiny flash of light. Scientists call it shrimpoluminescence.",
+   "sfx": "riser",
+   "image_prompt": "a tiny brilliant blue-white flash of light underwater next to a shrimp claw in total darkness, sparkle, macro photography, deep ocean night"
+  },
+  {
+   "narration": "The snap can reach two hundred eighteen decibels underwater. That's one of the loudest sounds in the ocean.",
+   "sfx": "impact",
+   "image_prompt": "underwater shockwave rings spreading out from a small shrimp on a reef, visible sound waves distorting the water, dramatic cinematic lighting"
+  },
+  {
+   "narration": "The shockwave can stun a small fish. Then the shrimp just drags it home and eats it.",
+   "sfx": "whoosh",
+   "image_prompt": "a small dazed goby fish floating sideways near a pistol shrimp on the sandy sea floor, macro underwater photo, soft blue light"
+  },
+  {
+   "narration": "Whole colonies snapping together crackled so loudly they jammed Navy sonar in World War Two.",
+   "sfx": "riser",
+   "image_prompt": "vintage 1940s navy submarine sonar room, operator wearing headphones looking puzzled at a glowing green sonar screen full of static, cinematic, moody, no faces visible clearly"
+  },
+  {
+   "narration": "And all of it comes from a claw smaller than your thumb. So, how hot is a shrimp?",
+   "sfx": "none",
+   "image_prompt": "a human thumb next to a tiny pistol shrimp in a shallow tide pool for scale, the shrimp claw raised, macro photo, warm sunlight"
+  }
+ ],
+ "description": "The pistol (snapping) shrimp snaps its oversized claw so fast it creates a cavitation bubble. When the bubble collapses it briefly reaches roughly 4,700 °C (at least 5,000 K), emits a flash of light ('shrimpoluminescence') and a ~218 dB pop that can stun prey. In WWII, the crackle of shrimp colonies interfered with Navy sonar.",
+ "hashtags": [
+  "#science",
+  "#ocean",
+  "#pistolshrimp",
+  "#nature",
+  "#shorts"
+ ],
+ "facts_to_verify": [
+  "Pistol shrimp (Alpheidae) are a few cm long with one oversized snapping claw (Wikipedia: Alpheidae)",
+  "Claw snap creates a cavitation bubble; collapse reaches at least 5,000 K (~4,700 °C) and emits light: Lohse et al., Nature 2001 'Snapping shrimp make flashing bubbles' (pubmed 11586346)",
+  "Peak sound pressure ~218 dB re 1 µPa (Wikipedia: Alpheidae); WHOI: up to 220 dB",
+  "The shockwave can stun or kill small prey (a-z-animals; WHOI Oceanus)",
+  "Shrimp colony noise interfered with US Navy sonar in WWII (WHOI Oceanus 'Eavesdropping on Shrimp's Snap Chat'; Scientific American 'Snapping Shrimp')"
+ ],
+ "highlight": [
+  "shrimp",
+  "Sun",
+  "claw",
+  "bubble",
+  "4,700",
+  "light",
+  "decibels",
+  "stun",
+  "sonar",
+  "thumb"
+ ]
+}

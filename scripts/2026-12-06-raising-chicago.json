@@ -1,0 +1,81 @@
+{
+ "title": "In 1860, Chicago lifted an entire city block into the air",
+ "hook": "In 1860, Chicago lifted an entire city block into the air.",
+ "format_id": "unbelievable_true_story",
+ "render_mode": "scene3d",
+ "scene": "raising_chicago",
+ "mood": "dust",
+ "is_fiction_or_hypothetical": false,
+ "caption_style": "pop",
+ "beats": [
+  {
+   "narration": "In 1860, Chicago lifted an entire city block into the air.",
+   "sfx": "impact",
+   "overlay": {
+    "type": "chapter",
+    "text": "1860",
+    "sub": "Chicago, USA"
+   }
+  },
+  {
+   "narration": "The city sat on flat, swampy ground. Its streets were rivers of mud.",
+   "sfx": "whoosh"
+  },
+  {
+   "narration": "Sewage had nowhere to go. In 1854, cholera killed over fourteen hundred people.",
+   "sfx": "impact"
+  },
+  {
+   "narration": "So engineers had a wild plan: lay sewer pipes on top of the streets, and bury them.",
+   "sfx": "swish"
+  },
+  {
+   "narration": "Streets rose up to ten feet, leaving the buildings stuck in a hole.",
+   "sfx": "riser"
+  },
+  {
+   "narration": "So they lifted the buildings too. One block of Lake Street: three hundred twenty feet of brick stores.",
+   "sfx": "whoosh"
+  },
+  {
+   "narration": "Six hundred men turned six thousand jackscrews, a little at a time.",
+   "sfx": "riser"
+  },
+  {
+   "narration": "The shops stayed open. They even lifted a hotel with the guests still inside.",
+   "sfx": "impact"
+  },
+  {
+   "narration": "So downtown Chicago is standing on top of the old one.",
+   "sfx": "none"
+  }
+ ],
+ "description": "Chicago in the 1850s was flat, muddy and had no way to drain its sewage; cholera killed over 1,400 people in 1854. Engineer Ellis Chesbrough's fix: lay sewers on the old streets and bury them, raising street grades by up to ~10 feet. Buildings were jacked up to match. In March 1860 a 320-foot block of Lake Street (4-5 storey buildings) was raised using about 6,000 jackscrews and 600 men while businesses stayed open, and in 1861 the Tremont House hotel was raised with guests inside.",
+ "hashtags": [
+  "#history",
+  "#chicago",
+  "#engineering",
+  "#didyouknow",
+  "#shorts"
+ ],
+ "facts_to_verify": [
+  "Chicago's flat, low topography couldn't drain sewers by gravity; streets were notoriously muddy (WTTW 'Chicago's Historical Ingenuity in the Face of Disease'; Encyclopedia of Chicago)",
+  "1854 cholera killed more than 1,400 Chicagoans (WTTW node 31148)",
+  "Sewers laid on existing streets and covered with soil; street level raised as much as ~10 feet (WTTW; Wikipedia: Raising of Chicago)",
+  "March 1860: 320-foot block of Lake Street between Clark and LaSalle, 4-5 storey buildings, raised with ~6,000 jackscrews and 600 men, businesses open (Wikipedia: Raising of Chicago; spacedaily/gizmodo summaries)",
+  "1861: Tremont House hotel raised by Ely, Smith & Pullman while it stayed open with guests (Wikipedia: Tremont House (Chicago); WTTW node 1011)"
+ ],
+ "highlight": [
+  "1860",
+  "lifted",
+  "mud",
+  "cholera",
+  "sewer",
+  "ten",
+  "hole",
+  "Lake",
+  "jackscrews",
+  "hotel",
+  "old"
+ ]
+}
