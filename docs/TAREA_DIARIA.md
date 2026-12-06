@@ -6,7 +6,11 @@ la voz; three.js las escenas 3D; Buffer (gratis) publica en el canal "Wait, That
 ## Pasos
 1. `git clone https://github.com/carrascosaai/shorts-factory && cd shorts-factory`
    (con add_repo push para poder subir) y `pip install -r requirements.txt`.
-2. Leer `data/history_en.jsonl` (si existe) para NO repetir temas, y `config/formats.yaml`.
+2. Leer `data/en/history.jsonl` para NO repetir temas, `config/formats.yaml` y **`docs/VIRAL.md`**.
+   Ejecutar `python -m factory.stats`: ver qué vídeos tienen más visualizaciones y repetir su
+   PATRÓN (estructura, tipo de gancho, estilo visual), nunca el tema. Hacer 2-3 búsquedas web sobre
+   qué Shorts/curiosidades están triunfando ahora (temas, ganchos) y anotar lo útil, con fecha, en
+   la sección "Aprendizajes" de docs/VIRAL.md.
 3. Elegir 2 temas nuevos, mezclando categorías (tecnología, historia, misterios, absurdo, ciencia).
    Solo hechos REALES y verificados con búsqueda web; anotar fuentes en `facts_to_verify`.
 4. Escribir cada guion en `scripts/AAAA-MM-DD-<slug>.json` con el formato de
