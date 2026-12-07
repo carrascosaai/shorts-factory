@@ -1,0 +1,94 @@
+{
+ "title": "In 1932, Australia sent soldiers to fight birds. And lost.",
+ "hook": "In 1932, Australia sent soldiers to fight birds. And lost.",
+ "format_id": "funny_absurd_facts",
+ "render_mode": "images",
+ "mood": "dust",
+ "is_fiction_or_hypothetical": false,
+ "caption_style": "pop",
+ "beats": [
+  {
+   "narration": "In 1932, Australia sent soldiers to fight birds. And lost.",
+   "sfx": "impact",
+   "image_prompt": "a huge flock of emus running across a dusty golden wheat field in Western Australia, dramatic low angle, 1930s atmosphere, cinematic dust, warm sunset light"
+  },
+  {
+   "narration": "Around twenty thousand emus had invaded the wheat farms of Western Australia.",
+   "sfx": "whoosh",
+   "overlay": {
+    "type": "counter",
+    "value": 20000,
+    "label": "emus"
+   },
+   "image_prompt": "thousands of emus eating and trampling a wheat farm, broken wooden fence, aerial wide shot, 1930s rural Australia, golden hour"
+  },
+  {
+   "narration": "So the army sent soldiers, two machine guns, and ten thousand rounds of ammo.",
+   "sfx": "impact",
+   "image_prompt": "two 1930s soldiers seen from behind in khaki uniforms and slouch hats setting up a vintage machine gun on a dusty outback hill, emus in the distance, cinematic, faces not visible"
+  },
+  {
+   "narration": "First battle: the gun jammed after about a dozen birds. The rest just ran off.",
+   "sfx": "swish",
+   "image_prompt": "comedic scene, a vintage machine gun jammed and smoking in the outback dust, emus sprinting away into the distance, film still, warm light"
+  },
+  {
+   "narration": "The emus split into small groups, as if they had a battle plan.",
+   "sfx": "whoosh",
+   "image_prompt": "several small groups of emus scattering in different directions across an outback plain, aerial view, dust trails, cinematic"
+  },
+  {
+   "narration": "So the soldiers mounted a gun on a truck. The emus simply outran it.",
+   "sfx": "swish",
+   "image_prompt": "a 1930s open truck bouncing over rough outback terrain chasing emus that are running faster ahead, dust cloud, motion blur, comedic cinematic still, no faces visible"
+  },
+  {
+   "narration": "Their commander later said these birds could face machine guns with the invulnerability of tanks.",
+   "sfx": "impact",
+   "image_prompt": "a single proud emu standing tall on a rock in the outback like a war hero, low angle, dramatic sky, epic cinematic lighting"
+  },
+  {
+   "narration": "In the end, he claimed nine hundred eighty-six birds for nearly ten thousand bullets. About ten per emu.",
+   "sfx": "riser",
+   "overlay": {
+    "type": "counter",
+    "value": 9860,
+    "label": "bullets fired"
+   },
+   "image_prompt": "a big pile of empty brass bullet casings on red outback dirt, an emu walking past in the background, shallow depth of field, cinematic"
+  },
+  {
+   "narration": "The army pulled out. The emus stayed. So who really won in 1932?",
+   "sfx": "none",
+   "image_prompt": "a flock of emus standing victorious on a hill at sunset in Western Australia, silhouettes against an orange sky, epic and funny"
+  }
+ ],
+ "description": "The 'Emu War' of November-December 1932: about 20,000 emus moved onto farmland in Western Australia, and the government sent soldiers of the Royal Australian Artillery with two Lewis guns and 10,000 rounds. Guns jammed, the birds scattered into small groups and outran a truck-mounted gun. The commander claimed 986 kills for 9,860 rounds, and the operation was withdrawn.",
+ "hashtags": [
+  "#history",
+  "#emuwar",
+  "#australia",
+  "#funny",
+  "#shorts"
+ ],
+ "facts_to_verify": [
+  "About 20,000 emus migrated onto farmland in Western Australia in 1932 (Wikipedia: Emu War; National Geographic)",
+  "Soldiers sent with two Lewis guns and 10,000 rounds (Wikipedia: Emu War; History Hit)",
+  "A gun jammed after about 12 birds were killed (Wikipedia: Emu War)",
+  "Emus split into small groups; truck-mounted gun couldn't keep up (Wikipedia; Scientific American blog)",
+  "Commander's quote about facing machine guns 'with the invulnerability of tanks' (Wikipedia: Emu War)",
+  "Commander claimed 986 kills using 9,860 rounds; operation withdrawn (Wikipedia: Emu War; Australian Geographic)"
+ ],
+ "highlight": [
+  "1932",
+  "birds",
+  "lost",
+  "twenty",
+  "machine",
+  "jammed",
+  "truck",
+  "tanks",
+  "ten",
+  "won"
+ ]
+}
