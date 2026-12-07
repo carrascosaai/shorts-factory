@@ -45,3 +45,4 @@ desastres y supervivencia · dinero y récords.
 
 ## Aprendizajes del canal (añadir aquí, con fecha, tras mirar `python -m factory.stats`)
 - 2026-12-06: primeros vídeos (Derinkuyu 3D, gamba pistola). Aún sin datos.
+- 2026-12-07: stats de Buffer: Derinkuyu (3D, historia + revelación) 2,445 vistas; Chicago (3D) 1,240; gamba (imágenes IA) 144 en pocas horas. De momento el 3D con historia rinde más: priorizar `scene3d`. Búsqueda de tendencias: nada fiable para dic-2026; las guías coinciden en gancho en 1-2 s con la recompensa visible en el primer fotograma.

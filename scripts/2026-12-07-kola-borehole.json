@@ -1,0 +1,83 @@
+{
+ "title": "The deepest hole ever dug is only 9 inches wide",
+ "hook": "The deepest hole ever dug is only nine inches wide.",
+ "format_id": "unbelievable_true_story",
+ "render_mode": "scene3d",
+ "scene": "kola_borehole",
+ "mood": "snow",
+ "is_fiction_or_hypothetical": false,
+ "caption_style": "pop",
+ "beats": [
+  {
+   "narration": "The deepest hole ever dug is only nine inches wide.",
+   "sfx": "impact"
+  },
+  {
+   "narration": "In 1970, Soviet scientists started drilling into the frozen Arctic rock of the Kola Peninsula.",
+   "sfx": "whoosh",
+   "overlay": {
+    "type": "chapter",
+    "text": "1970",
+    "sub": "Kola Peninsula, USSR"
+   }
+  },
+  {
+   "narration": "The goal: go as deep into the Earth as humanly possible.",
+   "sfx": "riser"
+  },
+  {
+   "narration": "It took almost twenty years. By 1989, the drill was more than twelve kilometers down. Over seven miles.",
+   "sfx": "impact"
+  },
+  {
+   "narration": "That's deeper than the deepest point of the ocean. Mount Everest would fit inside, upside down.",
+   "sfx": "whoosh"
+  },
+  {
+   "narration": "But down there, the rock hit 180 degrees Celsius. Way hotter than anyone expected.",
+   "sfx": "riser"
+  },
+  {
+   "narration": "The drilling had to stop. And here's the crazy part.",
+   "sfx": "impact"
+  },
+  {
+   "narration": "After all that, they made it only about a third of the way through the crust.",
+   "sfx": "whoosh"
+  },
+  {
+   "narration": "Today, the deepest hole on Earth is welded shut. Nine inches wide.",
+   "sfx": "none"
+  }
+ ],
+ "description": "The Kola Superdeep Borehole (SG-3) in Arctic Russia: drilling began in 1970 and by 1989 reached 12,262 m (40,230 ft), deeper than the Challenger Deep (~10,935 m). The borehole is only about 23 cm (9 in) wide. Bottom temperature reached about 180 °C instead of the expected ~100 °C, and drilling stopped in the early 1990s. It got only about a third of the way through the ~35 km Baltic Shield crust. The site is now abandoned and the hole is sealed with a welded metal cap.",
+ "hashtags": [
+  "#science",
+  "#kola",
+  "#earth",
+  "#didyouknow",
+  "#shorts"
+ ],
+ "facts_to_verify": [
+  "Drilling started 24 May 1970; max true vertical depth 12,262 m reached in 1989 (Wikipedia: Kola Superdeep Borehole)",
+  "Borehole diameter about 23 cm / 9 inches (Atlas Obscura: Kola Superdeep Borehole)",
+  "Deeper than Challenger Deep (~10,935 m); Everest is 8,849 m tall",
+  "Bottom temperature ~180 °C vs ~100 °C expected (Wikipedia; WorldAtlas)",
+  "Drilling stopped in the early 1990s (1992-1994 per sources)",
+  "Reached about a third of the way through the ~35 km Baltic Shield crust (Wikipedia; Atlas Obscura; Simple Wikipedia)",
+  "Site abandoned; hole sealed with a welded metal cap (Atlas Obscura)"
+ ],
+ "highlight": [
+  "deepest",
+  "nine",
+  "1970",
+  "Arctic",
+  "twelve",
+  "ocean",
+  "Everest",
+  "180",
+  "stop",
+  "third",
+  "welded"
+ ]
+}
